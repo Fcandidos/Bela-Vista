@@ -45,7 +45,7 @@
   }
 
   var cfg = null;          /* { getIdToken, tools, ui } */
-  var ws = null, ctx = null, stream = null, srcNode = null, capNode = null, sink = null, outGain = null;
+  var analyser = null, ws = null, ctx = null, stream = null, srcNode = null, capNode = null, sink = null, outGain = null;
   var state = 'off';       /* off | connecting | listening | thinking | speaking */
   var seq = 0;             /* invalida conexões antigas se o usuário tocar duas vezes */
   var micOpen = false, ready = false, speakerOn = true;
@@ -66,7 +66,7 @@
     var f = new Float32Array(i16.length);
     for (var i = 0; i < i16.length; i++) f[i] = i16[i] / 32768;
     var buf = ctx.createBuffer(1, f.length, OUT_RATE); buf.copyToChannel(f, 0);
-    var src = ctx.createBufferSource(); src.buffer = buf; src.connect(outGain);
+    var src = ctx.createBufferSource(); src.buffer = buf; src.connect(analyser || outGain);
     var t = Math.max(ctx.currentTime + 0.04, nextT); src.start(t); nextT = t + buf.duration;
     sources.push(src);
     src.onended = function () {
@@ -182,6 +182,8 @@
     /* tudo que exige "gesto do usuário" (AudioContext, microfone) acontece antes do primeiro await de rede */
     var AC = window.AudioContext || window.webkitAudioContext;
     ctx = new AC(); outGain = ctx.createGain(); outGain.gain.value = speakerOn ? 1 : 0; outGain.connect(ctx.destination);
+    /* analisador na saída da voz: alimenta as partículas do orbe (mesmo ajuste do Elo) */
+    analyser = ctx.createAnalyser(); analyser.fftSize = 128; analyser.smoothingTimeConstant = 0.78; analyser.connect(outGain);
     var resumed = ctx.resume ? ctx.resume() : Promise.resolve();
     var mic = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
 
@@ -210,7 +212,7 @@
     try { if (sink) sink.disconnect(); } catch (e) {}
     try { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
     try { if (ctx && ctx.state !== 'closed') ctx.close(); } catch (e) {}
-    capNode = srcNode = sink = stream = ctx = outGain = null;
+    capNode = srcNode = sink = stream = ctx = outGain = analyser = null;
     if (state !== 'off') { state = 'off'; if (cfg && cfg.ui && cfg.ui.state) cfg.ui.state('off', ''); }
     if (cfg && cfg.ui && cfg.ui.stopped) cfg.ui.stopped();
   }
@@ -223,6 +225,7 @@
     isActive: function () { return state !== 'off'; },
     isReady: function () { return ready; },
     isPlaying: function () { return sources.length > 0; },
+    getAnalyser: function () { return analyser; },
     sendText: function (t) {
       t = String(t || '').trim(); if (!t || !ws || ws.readyState !== 1 || !ready) return false;
       ws.send(JSON.stringify({ type: 'text', text: t })); setState('thinking', 'Pensando…'); return true;

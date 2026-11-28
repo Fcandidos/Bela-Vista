@@ -1,6 +1,6 @@
 """Declaração das ferramentas do Elo. A execução acontece no navegador (elo-voice.js), onde estão os dados do negócio."""
 
-TOOL_NAMES = {"consultar_negocio", "verificar_disponibilidade", "listar_reservas", "preparar_reserva", "trocar_assistente", "previsao_tempo"}
+TOOL_NAMES = {"consultar_negocio", "verificar_disponibilidade", "listar_reservas", "preparar_reserva", "trocar_assistente", "previsao_tempo", "alternar_rosto"}
 
 
 def build_tool_declarations(types):
@@ -58,6 +58,13 @@ def build_tool_declarations(types):
             description="Previsão do tempo (temperatura mínima/máxima e chance de chuva) para uma data nos próximos 16 dias, na cidade configurada do Recanto. Útil para festas ao ar livre.",
             parameters=S(type=T.OBJECT, properties={
                 "data": S(type=T.STRING, description="Data AAAA-MM-DD (vazio = hoje)."),
+            }),
+        ),
+        types.FunctionDeclaration(
+            name="alternar_rosto",
+            description="Mostra o seu rosto (humanoide de partículas) na tela, ou volta para a esfera de partículas.",
+            parameters=S(type=T.OBJECT, properties={
+                "ativo": S(type=T.BOOLEAN, description="true = mostrar o rosto; false = voltar para a esfera."),
             }),
         ),
     ]
