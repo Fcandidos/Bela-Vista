@@ -1,0 +1,217 @@
+/* elo-voice.js — cliente de voz do Elo (Gemini Multimodal Live) para o Recanto Bela Vista.
+ *
+ * Captura o microfone (PCM16 mono 16 kHz), envia por WebSocket ao servidor do Elo (elo-server/),
+ * toca a voz que volta (PCM16 mono 24 kHz) e executa as ferramentas que o Elo pedir.
+ * Não conhece o aplicativo: tudo que depende dele entra por EloVoice.init({ getIdToken, tools, ui }).
+ *
+ * Endereço do servidor (ordem de prioridade):
+ *   localStorage 'elo_ws_url' (para testes)  >  window.ELO_WS_URL  >  DEFAULT_URL
+ */
+(function () {
+  'use strict';
+
+  var DEFAULT_URL = 'wss://elo.belavista.api.br/live';
+  var IN_RATE = 16000, OUT_RATE = 24000, CHUNK = 640; /* 40 ms de áudio por mensagem */
+
+  /* ---- reduz o microfone (44,1/48 kHz) para 16 kHz PCM16; também roda dentro do AudioWorklet ---- */
+  function Downsampler(inRate) {
+    var ratio = inRate / 16000, acc = 0, n = 0, pos = 0, out = new Int16Array(640), k = 0;
+    this.push = function (ch, emit) {
+      for (var i = 0; i < ch.length; i++) {
+        acc += ch[i]; n++; pos += 1;
+        if (pos >= ratio) {
+          var v = acc / n; acc = 0; n = 0; pos -= ratio;
+          v = v > 1 ? 1 : v < -1 ? -1 : v;
+          out[k++] = v < 0 ? v * 32768 : v * 32767;
+          if (k === 640) { emit(out.slice(0)); k = 0; }
+        }
+      }
+    };
+  }
+  var WORKLET_SRC = Downsampler.toString() +
+    ';class EloCap extends AudioWorkletProcessor{constructor(){super();this.d=new Downsampler(sampleRate);}' +
+    'process(i){var c=i[0]&&i[0][0];if(c){var p=this.port;this.d.push(c,function(a){p.postMessage(a.buffer,[a.buffer]);});}return true;}}' +
+    'registerProcessor("elo-cap",EloCap);';
+
+  function b64FromBytes(u8) {
+    var s = '', step = 0x8000;
+    for (var i = 0; i < u8.length; i += step) s += String.fromCharCode.apply(null, u8.subarray(i, i + step));
+    return btoa(s);
+  }
+  function bytesFromB64(b64) {
+    var bin = atob(b64), u8 = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return u8;
+  }
+
+  var cfg = null;          /* { getIdToken, tools, ui } */
+  var ws = null, ctx = null, stream = null, srcNode = null, capNode = null, sink = null, outGain = null;
+  var state = 'off';       /* off | connecting | listening | thinking | speaking */
+  var seq = 0;             /* invalida conexões antigas se o usuário tocar duas vezes */
+  var micOpen = false, ready = false, speakerOn = true;
+  var nextT = 0, sources = [], turnDone = true, idleTimer = null;
+
+  function setState(s, txt) {
+    state = s;
+    if (cfg && cfg.ui && cfg.ui.state) cfg.ui.state(s, txt || '');
+  }
+  function url() {
+    var u = ''; try { u = localStorage.getItem('elo_ws_url') || ''; } catch (e) {}
+    return u || window.ELO_WS_URL || DEFAULT_URL;
+  }
+
+  /* ---------------- reprodução (voz do Elo, 24 kHz) ---------------- */
+  function playPcm(i16) {
+    if (!ctx || !i16.length) return;
+    var f = new Float32Array(i16.length);
+    for (var i = 0; i < i16.length; i++) f[i] = i16[i] / 32768;
+    var buf = ctx.createBuffer(1, f.length, OUT_RATE); buf.copyToChannel(f, 0);
+    var src = ctx.createBufferSource(); src.buffer = buf; src.connect(outGain);
+    var t = Math.max(ctx.currentTime + 0.04, nextT); src.start(t); nextT = t + buf.duration;
+    sources.push(src);
+    src.onended = function () {
+      var ix = sources.indexOf(src); if (ix > -1) sources.splice(ix, 1);
+      try { src.disconnect(); } catch (e) {}
+      if (!sources.length) { clearTimeout(idleTimer); idleTimer = setTimeout(function () { if (!sources.length && state === 'speaking') setState('listening', 'Ouvindo…'); }, turnDone ? 120 : 900); }
+    };
+    clearTimeout(idleTimer);
+    if (state !== 'speaking') setState('speaking', 'Falando…');
+  }
+  function stopPlayback() {
+    clearTimeout(idleTimer);
+    sources.slice().forEach(function (s) { s.onended = null; try { s.stop(); } catch (e) {} try { s.disconnect(); } catch (e) {} });
+    sources = []; nextT = 0;
+  }
+
+  /* ---------------- tool_call: o Elo pede, o aplicativo executa ---------------- */
+  function runTool(m) {
+    var fn = cfg.tools && cfg.tools[m.name];
+    setState('thinking', 'Consultando…');
+    var done = function (res) {
+      if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'tool_result', id: m.id, result: res }));
+      if (state === 'thinking') setState('listening', 'Ouvindo…');
+    };
+    if (!fn) { done({ erro: 'ferramenta indisponível' }); return; }
+    var p; try { p = Promise.resolve(fn(m.args || {})); } catch (e) { p = Promise.reject(e); }
+    p.then(function (res) {
+      if (cfg.ui && cfg.ui.tool) { try { cfg.ui.tool(m.name, m.args || {}, res); } catch (e) {} }
+      done(res && typeof res === 'object' ? res : { resultado: res });
+    }, function (e) { done({ erro: String(e && e.message || e || 'falhou') }); });
+  }
+
+  function onMessage(ev) {
+    var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+    var ui = cfg.ui || {};
+    switch (m.type) {
+      case 'ready': ready = true; setState('listening', 'Ouvindo…'); break;
+      case 'audio': turnDone = false; playPcm(new Int16Array(bytesFromB64(m.data).buffer)); break;
+      case 'user_transcription': if (ui.user) ui.user(m.text || ''); break;
+      case 'text': if (ui.bot) ui.bot(m.text || ''); break;
+      case 'interrupted': stopPlayback(); turnDone = true; if (ui.endTurn) ui.endTurn(true); setState('listening', 'Ouvindo…'); break;
+      case 'turn_complete': turnDone = true; if (ui.endTurn) ui.endTurn(false); if (!sources.length && state !== 'off') setState('listening', 'Ouvindo…'); break;
+      case 'tool_call': runTool(m); break;
+      case 'error': if (ui.error) ui.error(m.message || 'Erro na conversa com o Elo.', m.code); stop(); break;
+    }
+  }
+
+  /* ---------------- microfone ---------------- */
+  function sendFrame(i16) {
+    if (!micOpen || !ready || !ws || ws.readyState !== 1) return;
+    ws.send(JSON.stringify({ type: 'audio', data: b64FromBytes(new Uint8Array(i16.buffer)) }));
+  }
+  function startCapture() {
+    srcNode = ctx.createMediaStreamSource(stream);
+    sink = ctx.createGain(); sink.gain.value = 0; sink.connect(ctx.destination); /* mantém o nó de captura "puxado" sem tocar o microfone */
+    var useWorklet = ctx.audioWorklet && typeof AudioWorkletNode === 'function';
+    if (useWorklet) {
+      var blob = new Blob([WORKLET_SRC], { type: 'application/javascript' }), burl = URL.createObjectURL(blob);
+      return ctx.audioWorklet.addModule(burl).then(function () {
+        URL.revokeObjectURL(burl);
+        capNode = new AudioWorkletNode(ctx, 'elo-cap');
+        capNode.port.onmessage = function (e) { sendFrame(new Int16Array(e.data)); };
+        srcNode.connect(capNode); capNode.connect(sink);
+      });
+    }
+    var d = new Downsampler(ctx.sampleRate);
+    capNode = ctx.createScriptProcessor(2048, 1, 1);
+    capNode.onaudioprocess = function (e) { d.push(e.inputBuffer.getChannelData(0), sendFrame); };
+    srcNode.connect(capNode); capNode.connect(sink);
+    return Promise.resolve();
+  }
+
+  function micError(e) {
+    var n = e && e.name;
+    if (n === 'NotAllowedError' || n === 'SecurityError') return 'Microfone bloqueado. Libere o acesso ao microfone nas configurações do navegador.';
+    if (n === 'NotFoundError' || n === 'OverconstrainedError') return 'Não encontrei um microfone disponível.';
+    if (n === 'NotReadableError') return 'O microfone está em uso por outro aplicativo.';
+    return 'Não consegui abrir o microfone.';
+  }
+
+  /* ---------------- ciclo de vida ---------------- */
+  function start() {
+    if (state !== 'off') return Promise.resolve(false);
+    var my = ++seq, ui = cfg.ui || {};
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.WebSocket) {
+      if (ui.error) ui.error('Este navegador não suporta conversa por voz.', 'unsupported'); return Promise.resolve(false);
+    }
+    setState('connecting', 'Conectando…');
+    /* tudo que exige "gesto do usuário" (AudioContext, microfone) acontece antes do primeiro await de rede */
+    var AC = window.AudioContext || window.webkitAudioContext;
+    ctx = new AC(); outGain = ctx.createGain(); outGain.gain.value = speakerOn ? 1 : 0; outGain.connect(ctx.destination);
+    var resumed = ctx.resume ? ctx.resume() : Promise.resolve();
+    var mic = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+
+    return Promise.all([resumed, mic]).then(function (r) {
+      if (my !== seq) { r[1].getTracks().forEach(function (t) { t.stop(); }); return false; }
+      stream = r[1];
+      return startCapture();
+    }).then(function () {
+      if (my !== seq) return false;
+      return cfg.getIdToken();
+    }).then(function (token) {
+      if (my !== seq || token === false) return false;
+      return new Promise(function (resolve) {
+        var sock = ws = new WebSocket(url()), opened = false;
+        sock.onopen = function () { opened = true; sock.send(JSON.stringify({ type: 'auth', idToken: token })); micOpen = true; resolve(true); };
+        sock.onmessage = function (ev) { if (my === seq) onMessage(ev); };
+        sock.onerror = function () { if (!opened) { if (my === seq && ui.error) ui.error('Não consegui falar com o servidor do Elo. Tente de novo em instantes.', 'offline'); stop(); resolve(false); } };
+        sock.onclose = function () { if (my === seq && state !== 'off') { if (!ready && ui.error) ui.error('Conexão com o Elo encerrada.', 'closed'); stop(); } };
+      });
+    }).catch(function (e) {
+      if (my !== seq) return false;
+      if (ui.error) ui.error(e && e.name && /Error$/.test(e.name) ? micError(e) : (e && e.message) || 'Não foi possível iniciar o Elo.', 'start');
+      stop(); return false;
+    });
+  }
+
+  function stop() {
+    seq++; /* invalida callbacks pendentes */
+    micOpen = false; ready = false; turnDone = true;
+    stopPlayback();
+    try { if (ws) { ws.onmessage = ws.onerror = ws.onclose = null; if (ws.readyState <= 1) ws.close(); } } catch (e) {}
+    ws = null;
+    try { if (capNode) { capNode.onaudioprocess = null; if (capNode.port) capNode.port.onmessage = null; capNode.disconnect(); } } catch (e) {}
+    try { if (srcNode) srcNode.disconnect(); } catch (e) {}
+    try { if (sink) sink.disconnect(); } catch (e) {}
+    try { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    try { if (ctx && ctx.state !== 'closed') ctx.close(); } catch (e) {}
+    capNode = srcNode = sink = stream = ctx = outGain = null;
+    if (state !== 'off') { state = 'off'; if (cfg && cfg.ui && cfg.ui.state) cfg.ui.state('off', ''); }
+    if (cfg && cfg.ui && cfg.ui.stopped) cfg.ui.stopped();
+  }
+
+  window.EloVoice = {
+    init: function (c) { cfg = c; return this; },
+    start: start,
+    stop: function () { stop(); },
+    isActive: function () { return state !== 'off'; },
+    isReady: function () { return ready; },
+    sendText: function (t) {
+      t = String(t || '').trim(); if (!t || !ws || ws.readyState !== 1 || !ready) return false;
+      ws.send(JSON.stringify({ type: 'text', text: t })); setState('thinking', 'Pensando…'); return true;
+    },
+    setSpeaker: function (on) { speakerOn = !!on; if (outGain) outGain.gain.value = on ? 1 : 0; },
+    getSpeaker: function () { return speakerOn; }
+  };
+  window.addEventListener('pagehide', function () { if (state !== 'off') stop(); });
+})();

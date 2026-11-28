@@ -999,10 +999,7 @@ textarea.area { font: inherit; font-size: 16px; padding: 12px 14px; min-height: 
 :root:not([data-theme="dark"]) .toast-undo { color: #d4f23a; }
 :root[data-theme="dark"] .toast-undo { color: #05150b; text-decoration: underline; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .toast-undo { color: #05150b; text-decoration: underline; } }
-.vz-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-weight: 600; }
-.vz-row input[type="checkbox"] { width: 26px; height: 26px; accent-color: var(--green); }
 .fld input[type="range"] { padding: 0; min-height: 36px; accent-color: var(--green); border: 0; background: transparent; }
-.fld .vz-v { font-weight: 800; color: var(--green-ink); float: right; }
 
 /* animações */
 @media (prefers-reduced-motion: no-preference) {
@@ -1197,7 +1194,7 @@ html:root[data-theme="dark"]:not(.zz) .nav-in { box-shadow: 0 -12px 34px rgba(0,
   <main id="main">
     <!-- INÍCIO = DASHBOARD -->
     <section class="view" id="v-inicio">
-      <button class="ask" data-go="bela"><span class="mini"></span><span class="mid"><b>Pergunte à Bela</b><small>“Bela, quanto faturei?”</small></span><span class="chev" data-i="right"></span></button>
+      <button class="ask" data-go="bela"><span class="mini"></span><span class="mid"><b>Pergunte ao Elo</b><small>“Elo, quanto faturei?”</small></span><span class="chev" data-i="right"></span></button>
 
       <div class="sec">
         <div class="sec-h"><h2>Visão geral</h2><span class="sub" id="dashYear">Ano 2026</span></div>
@@ -1275,21 +1272,21 @@ html:root[data-theme="dark"]:not(.zz) .nav-in { box-shadow: 0 -12px 34px rgba(0,
     <!-- BELA -->
     <section class="view" id="v-bela" hidden>
       <div class="page-head phead">
-        <div><h1 class="page-t">Bela</h1><p class="page-s">Assistente inteligente do seu negócio</p></div>
-        <div class="bela-acts"><button class="round" id="belaMic" type="button" aria-label="Ativar escuta da Bela" aria-pressed="false"></button><button class="round" id="voiceBtn" aria-label="Voz da Bela ligada" aria-pressed="true"></button><button class="round" id="belaHome" type="button" aria-label="Voltar ao início"></button></div>
+        <div><h1 class="page-t">Elo</h1><p class="page-s">Assistente inteligente do Recanto Bela Vista</p></div>
+        <div class="bela-acts"><button class="round" id="belaMic" type="button" aria-label="Falar com o Elo" aria-pressed="false"></button><button class="round" id="voiceBtn" aria-label="Voz do Elo ligada" aria-pressed="true"></button><button class="round" id="belaHome" type="button" aria-label="Voltar ao início"></button></div>
       </div>
       <div class="orb-wrap">
         <div class="orb" id="orb" data-state="idle" aria-hidden="true"><canvas id="orbCv"></canvas></div>
-        <div class="orb-label" role="status" aria-live="polite"><i id="orbDot" data-s="idle"></i><span id="orbTxt">Pergunte algo à Bela</span></div>
+        <div class="orb-label" role="status" aria-live="polite"><i id="orbDot" data-s="idle"></i><span id="orbTxt">Toque no microfone e fale com o Elo</span></div>
       </div>
       <div class="chips" id="sugg" role="group" aria-label="Perguntas sugeridas"></div>
       <div class="chat" id="chat" aria-live="polite"></div>
       <form class="askbar" id="askForm" autocomplete="off"><div class="askin">
-        <label for="askIn" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Pergunta para a Bela</label>
-        <input id="askIn" type="text" maxlength="200" placeholder="Pergunte algo à Bela…" enterkeyhint="send">
+        <label for="askIn" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Pergunta para o Elo</label>
+        <input id="askIn" type="text" maxlength="200" placeholder="Pergunte algo ao Elo…" enterkeyhint="send">
         <button type="submit" aria-label="Enviar pergunta"><span data-i="send"></span></button>
       </div></form>
-      <p class="note">Toque no microfone e diga “Bela” seguido da pergunta.</p>
+      <p class="note">Toque no microfone e converse com o Elo por voz: pergunte sobre o negócio ou peça para agendar uma reserva.</p>
     </section>
 
     <!-- FINANCEIRO (Financeiro · Despesas · Relatórios) -->
@@ -1428,6 +1425,7 @@ html:root[data-theme="dark"]:not(.zz) .nav-in { box-shadow: 0 -12px 34px rgba(0,
 <div class="homebar" aria-hidden="true"></div>
 </div></div></div>
 
+<script src="elo-voice.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -1573,7 +1571,7 @@ var RES = [], DESP = [];
 })();
 TIPOS.push('Confraternização', 'Batizado', 'Outro');
 RES.forEach(function (x, i) { x.id = 'VF-' + String(i + 1).padStart(3, '0'); var c = addDays(primeira(x), -40); x.criado = c > HOJE ? HOJE : c; });
-var MODS = [['dashboard', 'Dashboard'], ['reservas', 'Reservas'], ['calendario', 'Calendário'], ['relatorios', 'Relatórios'], ['despesas', 'Despesas'], ['financeiro', 'Financeiro'], ['bela', 'Bela — Assistente'], ['administracao', 'Administração'], ['checklist', 'Checklist'], ['whatsapp', 'WhatsApp'], ['seguranca', 'Segurança'], ['logs', 'Logs'], ['mapa', 'Mapa'], ['online', 'Online'], ['sessoes', 'Sessões'], ['usuarios', 'Usuários']];
+var MODS = [['dashboard', 'Dashboard'], ['reservas', 'Reservas'], ['calendario', 'Calendário'], ['relatorios', 'Relatórios'], ['despesas', 'Despesas'], ['financeiro', 'Financeiro'], ['bela', 'Elo — Assistente'], ['administracao', 'Administração'], ['checklist', 'Checklist'], ['whatsapp', 'WhatsApp'], ['seguranca', 'Segurança'], ['logs', 'Logs'], ['mapa', 'Mapa'], ['online', 'Online'], ['sessoes', 'Sessões'], ['usuarios', 'Usuários']];
 var ALLM = MODS.map(function (m) { return m[0]; });
 var PERFIS = { operacional: ['Operacional', ['dashboard', 'reservas', 'calendario', 'checklist', 'whatsapp']], financeiro: ['Financeiro', ['dashboard', 'reservas', 'relatorios', 'despesas', 'financeiro', 'bela']], supervisor: ['Supervisor', ['dashboard', 'reservas', 'calendario', 'relatorios', 'despesas', 'financeiro', 'bela']], leitura: ['Só leitura', ['dashboard', 'reservas', 'calendario', 'relatorios']], nenhum: ['Sem acesso', []], total: ['Acesso total', ALLM] };
 var USERS = [
@@ -1953,7 +1951,7 @@ function renderWa() {
   document.getElementById('waLog').innerHTML = WALOG.map(function (l) { return '<div class="row"><span class="logo t-green" style="width:44px;height:44px;border-radius:14px">' + ic('check') + '</span><span class="mid"><b>' + esc(l.who) + '</b><small>' + esc(l.seg) + ' · ' + l.ts.slice(8, 10) + '/' + l.ts.slice(5, 7) + ' ' + l.ts.slice(11) + '</small></span><span class="st ok">Enviado</span></div>'; }).join('') || '<p class="empty">Nenhuma mensagem enviada ainda</p>';
 }
 
-/* ---------- orbe da Bela (canvas) ---------- */
+/* ---------- orbe do Elo (canvas) ---------- */
 function makeOrb(lite) {
   var cv, ctx, W = 280, C = 140, R = 82, raf = 0, last = 0, T = 0, run = false, TAU = Math.PI * 2;
   var PAL = { idle: [[31, 178, 85], [130, 244, 176], [14, 122, 92], [212, 242, 58]], thinking: [[59, 130, 246], [132, 206, 255], [124, 92, 230], [34, 211, 238]], speaking: [[170, 214, 40], [244, 255, 160], [31, 178, 85], [255, 232, 110]] };
@@ -2076,57 +2074,68 @@ function belaAnswer(q) {
   }
   return { t: 'Não entendi essa', big: null, rows: [['Tente', 'faturamento, lucro, despesas, próximas reservas ou pagamentos pendentes']], say: 'Desculpe, não entendi. Pergunte sobre faturamento, lucro, despesas ou reservas.' };
 }
-var DIAG = [], DIAG_T0 = Date.now();
-function dg(m) { DIAG.push(((Date.now() - DIAG_T0) / 1000).toFixed(1) + 's ' + m); if (DIAG.length > 70) DIAG.shift(); var p = document.getElementById('vz-diag'); if (p) { p.textContent = DIAG.join('\n'); p.scrollTop = p.scrollHeight; } }
-var voiceOn = true, belaTimer = null, busy = false, voiceRate = 1.05, voicePitch = 1.1, voiceName = '';
+var busy = false;
 function orbState(st, txt) { document.getElementById('orb').dataset.state = st; OrbFX.poke(); MiniFX.poke(); document.getElementById('orbDot').dataset.s = st; document.getElementById('orbTxt').textContent = txt; }
-function belaSpeak(text, done) {
-  clearTimeout(belaTimer);
-  var started = false, tries = 0, ended = false, fin = function () { if (ended) return; ended = true; clearTimeout(belaTimer); done(); };
-  belaTimer = setTimeout(fin, Math.max(4000, text.length * 110));
-  if (!voiceOn || !window.speechSynthesis) { dg('fala ignorada: voz ' + (voiceOn ? 'sem suporte no navegador' : 'desligada')); return; }
-  dg('falar: vozes=' + speechSynthesis.getVoices().length + ' speaking=' + speechSynthesis.speaking + ' paused=' + speechSynthesis.paused);
-  try {
-    /* iPhone/Safari só fala se speak() for chamado direto no toque: só cancela e espera quando já há fala em andamento */
-    var had = speechSynthesis.speaking || speechSynthesis.pending;
-    if (had) speechSynthesis.cancel(); if (speechSynthesis.paused) speechSynthesis.resume();
-    var run = function () {
-      var say = function () {
-        var u = new SpeechSynthesisUtterance(text); u.lang = 'pt-BR'; u.rate = voiceRate; u.pitch = voicePitch;
-        var vs = speechSynthesis.getVoices(), v = vs.filter(function (x) { return x.name === voiceName; })[0] || vs.filter(function (x) { return /^pt/i.test(x.lang); })[0]; if (v) u.voice = v;
-        u.onstart = function () { started = true; dg('fala: começou'); };
-        u.onend = function () { dg('fala: terminou'); fin(); }; u.onerror = function (e) { var er = e && e.error; dg('fala: ERRO ' + er); if (er && !/interrupted|canceled/.test(er)) toast(er === 'not-allowed' ? 'Toque na tela e tente de novo para liberar a voz.' : 'A voz do celular não respondeu (' + er + ').'); };
-        speechSynthesis.speak(u);
-      };
-      say();
-      var wd = function () {
-        if (ended || started) return;
-        if (++tries > 2) { dg('fala: não iniciou'); return; }
-        dg('fala: não iniciou, tentando de novo (' + tries + ')'); speechSynthesis.cancel();
-        setTimeout(function () { if (!ended && !started) { say(); setTimeout(wd, 1300); } }, 300);
-      };
-      setTimeout(wd, 1300);
-    };
-    if (had) setTimeout(run, 80); else run();
-  } catch (e) {}
+/* ---------- Elo (voz): motor em elo-voice.js + servidor em elo-server/ ---------- */
+var ELO_IDLE = 'Toque no microfone e fale com o Elo';
+var eloUserEl = null, eloBotEl = null, eloCard = null;
+function eloScroll(el) { try { el.style.scrollMarginBottom = '140px'; el.scrollIntoView({ block: 'end', behavior: reduce ? 'auto' : 'smooth' }); } catch (e) {} }
+function eloBubble(kind) {
+  var chat = document.getElementById('chat'), w = document.createElement('div'), t;
+  if (kind === 'me') { w.className = 'me'; t = w; }
+  else { w.className = 'bot'; w.innerHTML = '<span class="mini"></span><div class="card"><p class="say" style="margin:0;line-height:1.45"></p></div>'; t = w.querySelector('.say'); }
+  chat.appendChild(w); w._t = t; return w;
 }
-/* libera a voz no primeiro toque (iPhone/Safari bloqueia fala fora de um toque do usuário) */
-var VOICE_UNLOCKED = false;
-function unlockVoice() {
-  if (VOICE_UNLOCKED || !window.speechSynthesis) return;
-  try {
-    var u = new SpeechSynthesisUtterance(' '); u.volume = 0;
-    var ok = function () { if (VOICE_UNLOCKED) return; VOICE_UNLOCKED = true; dg('voz liberada pelo toque'); ['touchend', 'click'].forEach(function (t) { document.removeEventListener(t, unlockVoice, true); }); };
-    u.onstart = ok; u.onend = ok; speechSynthesis.speak(u);
-  } catch (e) {}
+function eloAppend(kind, text) {
+  if (!text) return;
+  if (kind === 'me') { if (!eloUserEl) eloUserEl = eloBubble('me'); eloUserEl._t.textContent += text; eloScroll(eloUserEl); }
+  else { eloUserEl = null; if (!eloBotEl) eloBotEl = eloBubble('bot'); eloBotEl._t.textContent += text; eloScroll(eloBotEl); }
 }
-['touchend', 'click'].forEach(function (t) { document.addEventListener(t, unlockVoice, true); });
+function eloEndTurn() { eloUserEl = eloBotEl = null; }
+var ELO_TOOLS = {
+  /* o Elo pergunta -> responde com os mesmos números do painel (belaAnswer) */
+  consultar_negocio: function (a) {
+    var r = belaAnswer(String(a.pergunta || '')); eloCard = r;
+    return { titulo: r.t, destaque: r.big ? FMT[r.big.f].format(r.big.v) : null, linhas: r.rows.map(function (x) { return x[0] + ': ' + x[1]; }), resumo: r.say };
+  },
+  verificar_disponibilidade: function (a) {
+    var d = String(a.data || '');
+    if (!validDate(d)) return { erro: 'Data inválida. Use AAAA-MM-DD.' };
+    var ocup = ativas().filter(function (r) { return r.datas.indexOf(d) > -1; });
+    return { data: fmtDate(d), livre: !ocup.length, passada: d < HOJE, reservas: ocup.map(function (r) { return { cliente: r.nome, tipo: r.tipo, status: r.status }; }) };
+  },
+  listar_reservas: function (a) {
+    var nm = norm(String(a.nome || '')), st = norm(String(a.status || '')), de = validDate(a.de) ? a.de : '', ate = validDate(a.ate) ? a.ate : '';
+    var l = RES.filter(function (r) {
+      if (st && norm(r.status || '') !== st) return false;
+      if (nm && norm(r.nome || '').indexOf(nm) < 0) return false;
+      return (!de && !ate) || r.datas.some(function (d) { return (!de || d >= de) && (!ate || d <= ate); });
+    }).sort(function (x, y) { return primeira(x) < primeira(y) ? -1 : 1; });
+    return { total: l.length, reservas: l.slice(0, 15).map(function (r) { return { codigo: r.id, cliente: r.nome, data: fmtDate(primeira(r)), tipo: r.tipo, total: r.total, sinal: r.sinal, status: r.status, pagamento: r.pagamento }; }) };
+  },
+  /* abre a ficha de Nova Reserva preenchida; quem salva é a pessoa (CPF, endereço e validações do formulário) */
+  preparar_reserva: function (a) {
+    var d = String(a.data || '');
+    if (!validDate(d)) return { erro: 'Data inválida. Use AAAA-MM-DD.' };
+    if (d < HOJE) return { erro: 'Essa data já passou.' };
+    if (dateTaken(d, '')) return { erro: 'A data ' + fmtDate(d) + ' já está reservada.' };
+    openSheet('reserva', null, null, d);
+    if (!document.getElementById('f-nome')) return { erro: 'Você não tem permissão para criar reservas.' };
+    var set = function (id, v) { var el = document.getElementById(id); if (!el || v == null || v === '') return; el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); };
+    set('f-nome', String(a.nome || '').slice(0, 80)); set('f-tel', String(a.telefone || '').replace(/\D/g, ''));
+    if (a.tipo) { var ti = TIPOS.filter(function (t) { return norm(t) === norm(String(a.tipo)); })[0]; if (ti) set('f-tipo', ti); }
+    if (a.hora_inicio) set('f-hini', String(a.hora_inicio).slice(0, 5)); if (a.hora_fim) set('f-hfim', String(a.hora_fim).slice(0, 5));
+    if (+a.total > 0) set('f-total', String(Math.round(+a.total * 100))); if (+a.sinal > 0) set('f-sinal', String(Math.round(+a.sinal * 100)));
+    set('f-obs', String(a.observacao || '').slice(0, 300));
+    return { ok: true, aviso: 'Ficha aberta na tela. Falta conferir CPF e endereço e tocar em Salvar reserva.' };
+  }
+};
 function addMsg(q, a, instant) {
   var chat = document.getElementById('chat');
   var rows = a.rows.map(function (r) { return '<div class="kv"><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>'; }).join('');
   var big = a.big ? '<div class="big" data-count="' + a.big.v + '" data-fmt="' + a.big.f + '">' + FMT[a.big.f].format(a.big.v) + '</div>' : '';
   var wrap = document.createElement('div'); wrap.style.display = 'contents';
-  wrap.innerHTML = '<div class="me">' + esc(q) + '</div><div class="bot"><span class="mini"></span><div class="card"><small class="k">' + esc(a.t) + '</small>' + big + rows + '</div></div>';
+  wrap.innerHTML = (q ? '<div class="me">' + esc(q) + '</div>' : '') + '<div class="bot"><span class="mini"></span><div class="card"><small class="k">' + esc(a.t) + '</small>' + big + rows + '</div></div>';
   chat.appendChild(wrap);
   if (!instant) {
     countUp(wrap);
@@ -2140,10 +2149,11 @@ function addMsg(q, a, instant) {
 function setBusy(on) { var a = document.querySelector('.askin'); if (a) a.classList.toggle('busy', on); }
 function ask(q, instant) {
   q = q.trim(); if (!q || busy) return;
-  var a = belaAnswer(q);
-  if (instant) { addMsg(q, a, true); return; }
-  busy = true; setBusy(true); if (window.belaMicPause) window.belaMicPause(); orbState('thinking', 'Pensando…');
-  setTimeout(function () { addMsg(q, a); orbState('speaking', 'Falando…'); belaSpeak(a.say, function () { orbState('idle', 'Pergunte algo à Bela'); busy = false; setBusy(false); if (window.belaMicResume) window.belaMicResume(); }); }, 900);
+  if (instant) { addMsg(q, belaAnswer(q), true); return; }
+  if (window.EloVoice && EloVoice.isReady()) { eloEndTurn(); eloAppend('me', q); eloUserEl = null; EloVoice.sendText(q); return; }
+  /* sem conversa de voz aberta: resposta escrita (sem fala) */
+  var a = belaAnswer(q); busy = true; setBusy(true); orbState('thinking', 'Pensando…');
+  setTimeout(function () { addMsg(q, a); orbState('idle', ELO_IDLE); busy = false; setBusy(false); }, 450);
 }
 function belaInit() {
   OrbFX.init(document.getElementById('orbCv'));
@@ -2158,61 +2168,36 @@ function belaInit() {
     btn.classList.remove('sent'); void btn.offsetWidth; btn.classList.add('sent'); setTimeout(function () { btn.classList.remove('sent'); }, 650);
     ask(i.value); i.value = ''; document.querySelector('.askin').classList.remove('has');
   };
-  var vb = document.getElementById('voiceBtn');
-  function setV() { vb.innerHTML = ic(voiceOn ? 'vol' : 'volx'); vb.setAttribute('aria-pressed', voiceOn); vb.setAttribute('aria-label', voiceOn ? 'Voz da Bela ligada' : 'Voz da Bela desligada'); }
-  vb.onclick = function () { openSheet('voz'); };
+  var vb = document.getElementById('voiceBtn'), mb = document.getElementById('belaMic');
+  function setV() { var on = EloVoice.getSpeaker(); vb.innerHTML = ic(on ? 'vol' : 'volx'); vb.setAttribute('aria-pressed', on); vb.setAttribute('aria-label', on ? 'Voz do Elo ligada' : 'Voz do Elo desligada'); }
+  vb.onclick = function () { EloVoice.setSpeaker(!EloVoice.getSpeaker()); setV(); toast(EloVoice.getSpeaker() ? 'Voz do Elo ligada.' : 'Voz do Elo desligada.'); };
   var bh = document.getElementById('belaHome'); bh.innerHTML = ic('home'); bh.onclick = function () { go('inicio'); };
-  window.setVoiceIco = setV;
-  /* ---- escuta da Bela (microfone): fale "Bela" + pergunta ---- */
-  var SRC = window.SpeechRecognition || window.webkitSpeechRecognition, mb = document.getElementById('belaMic'), rec = null, micOn = false, ctxUntil = 0;
-  var WAKE = /(\b(ei|hey|oi|ok)\s+)?\b(bela|vela|pela)\b[,.!?]*/gi, WAKE1 = /\b(bela|vela|pela)\b/i;
-  function micUi() { mb.innerHTML = ic('mic'); mb.setAttribute('aria-pressed', micOn); mb.setAttribute('aria-label', micOn ? 'Desativar escuta da Bela' : 'Ativar escuta da Bela'); mb.classList.toggle('on', micOn); }
-  function micIdle() { if (!busy) orbState('idle', micOn ? 'Ouvindo… diga “Bela”' : 'Pergunte algo à Bela'); }
-  function micStop() { var r = rec; rec = null; if (r) { r.onend = r.onerror = r.onresult = null; try { r.abort(); } catch (e) {} } }
-  function micHandle(alts) {
-    var i, hit = -1; for (i = 0; i < alts.length; i++) if (WAKE1.test(alts[i])) { hit = i; break; }
-    if (hit < 0 && Date.now() > ctxUntil) { dg('mic: ignorado (sem “Bela”)'); setTimeout(micStart, 700); return; }
-    var q = (hit < 0 ? alts[0] : alts[hit]).replace(WAKE, '').replace(/\s+/g, ' ').trim(); ctxUntil = Date.now() + 20000;
-    if (!q) { dg('mic: só “Bela”, aguardando pergunta'); orbState('idle', 'Pode falar…'); setTimeout(micStart, 700); return; }
-    dg('mic: pergunta “' + q + '”'); ask(q);
-  }
-  function micStart(first) {
-    if (!micOn || busy || rec || curView !== 'bela') return;
-    var r = rec = new SRC(); r.lang = 'pt-BR'; r.continuous = false; r.interimResults = true; r.maxAlternatives = 3;
-    var gotAudio = false, chk = first !== true ? 0 : setTimeout(function () { if (!gotAudio && rec === r) { micOn = false; micStop(); micUi(); micIdle(); toast('O microfone não abriu. Verifique a permissão de microfone do navegador e tente de novo.'); } }, 5000);
-    r.onstart = function () { dg('mic: iniciou'); };
-    r.onsoundstart = function () { dg('mic: ouviu som'); };
-    r.onspeechstart = function () { dg('mic: ouviu voz'); };
-    r.onnomatch = function () { dg('mic: não entendeu'); };
-    r.onaudiostart = function () { dg('mic: áudio aberto'); gotAudio = true; clearTimeout(chk); if (!busy) orbState('idle', Date.now() < ctxUntil ? 'Pode falar…' : 'Ouvindo… diga “Bela”'); };
-    r.onresult = function (e) {
-      if (busy) return; gotAudio = true; clearTimeout(chk);
-      dg('mic: resultado ' + (e.results[e.results.length - 1].isFinal ? 'final' : 'parcial') + ' "' + e.results[e.results.length - 1][0].transcript + '"');
-      var res = e.results[e.results.length - 1], alts = []; for (var j = 0; j < res.length; j++) alts.push(res[j].transcript);
-      if (!res.isFinal) { orbState('idle', 'Ouvi: ' + alts[0]); return; }
-      orbState('idle', 'Ouvi: ' + alts[0]); micStop(); micHandle(alts);
-    };
-    r.onerror = function (e) {
-      var er = e && e.error; dg('mic: ERRO ' + er); var msg = { 'not-allowed': 'Microfone bloqueado. Libere o acesso nas configurações do navegador.', 'service-not-allowed': 'O reconhecimento de voz está bloqueado neste navegador. Abra no Safari/Chrome (não no app instalado ou no navegador do WhatsApp/Instagram).', 'audio-capture': 'Não encontrei um microfone disponível. Verifique se outro app o está usando.', 'network': 'Sem conexão com o serviço de voz do navegador.', 'language-not-supported': 'Este navegador não reconhece português por voz.' }[er];
-      if (msg) { micOn = false; micStop(); micUi(); micIdle(); toast(msg); }
-    };
-    r.onend = function () { dg('mic: encerrou'); clearTimeout(chk); if (rec === r) { rec = null; if (micOn && !busy) setTimeout(micStart, 250); } };
-    try { r.start(); } catch (e) { rec = null; clearTimeout(chk); if (first === true) { micOn = false; micUi(); micIdle(); toast('Não consegui iniciar o microfone (' + (e && e.name || 'erro') + ').'); } }
-  }
-  window.belaMicPause = micStop;
-  window.belaMicResume = function () { micIdle(); micStart(); };
-  window.belaMicOff = function () { if (!micOn) return; micOn = false; micStop(); micUi(); micIdle(); };
-  mb.onclick = function () {
-    if (!SRC) { toast('Este navegador não suporta reconhecimento de voz.'); return; }
-    micOn = !micOn; micUi(); micIdle(); ctxUntil = 0;
-    if (micOn) {
-      micStart(true);
-    } else micStop();
-  };
-  /* vigia: se a escuta cair por qualquer motivo passageiro, religa sozinha (o computador faz o mesmo) */
-  setInterval(function () { if (micOn && !busy && !rec && curView === 'bela') micStart(); }, 2000);
-  micUi();
-  setV(); ask('Quanto faturei esse mês?', true);
+  function micUi() { var on = EloVoice.isActive(); mb.innerHTML = ic('mic'); mb.setAttribute('aria-pressed', on); mb.setAttribute('aria-label', on ? 'Encerrar conversa com o Elo' : 'Falar com o Elo'); mb.classList.toggle('on', on); }
+  EloVoice.init({
+    getIdToken: function () {
+      var u = window.LV && LV.auth && LV.auth.currentUser;
+      return u ? u.getIdToken() : Promise.reject(new Error('Entre no aplicativo para falar com o Elo.'));
+    },
+    tools: ELO_TOOLS,
+    ui: {
+      state: function (s, txt) {
+        if (s === 'off') orbState('idle', ELO_IDLE);
+        else if (s === 'listening') orbState('idle', 'Ouvindo…');
+        else if (s === 'speaking') orbState('speaking', 'Falando…');
+        else orbState('thinking', txt || 'Pensando…');
+        setBusy(s === 'thinking' || s === 'connecting'); micUi();
+      },
+      user: function (t) { eloAppend('me', t); },
+      bot: function (t) { eloAppend('bot', t); },
+      endTurn: eloEndTurn,
+      tool: function (name) { if (name === 'consultar_negocio' && eloCard) { eloEndTurn(); addMsg(null, eloCard); eloCard = null; } },
+      error: function (m) { toast(m); },
+      stopped: function () { eloEndTurn(); micUi(); setBusy(false); }
+    }
+  });
+  mb.onclick = function () { if (EloVoice.isActive()) EloVoice.stop(); else EloVoice.start(); micUi(); };
+  window.belaMicOff = function () { if (EloVoice.isActive()) EloVoice.stop(); };
+  micUi(); setV(); orbState('idle', ELO_IDLE); ask('Quanto faturei esse mês?', true);
 }
 
 /* ---------- animações auxiliares ---------- */
@@ -2269,7 +2254,7 @@ fitPhone();
 
 /* ---------- navegação ---------- */
 var VIEWS = ['inicio', 'reservas', 'agenda', 'bela', 'financeiro', 'mais', 'checklist', 'whatsapp', 'adm'];
-var TABS = [['inicio', 'Início', 'home'], ['reservas', 'Reservas', 'list'], ['bela', 'Bela', ''], ['financeiro', 'Financeiro', 'chart'], ['mais', 'Mais', 'more']];
+var TABS = [['inicio', 'Início', 'home'], ['reservas', 'Reservas', 'list'], ['bela', 'Elo', ''], ['financeiro', 'Financeiro', 'chart'], ['mais', 'Mais', 'more']];
 var curView = 'inicio', backTo = null, SUBS = ['agenda', 'checklist', 'whatsapp', 'adm'];
 function go(id) {
   if (AUTH.email && !canView(id)) { toast('Sem permissão para acessar este módulo'); return; }
@@ -3416,39 +3401,6 @@ ACT.lembr = function (nome) {
 };
 
 
-/* ---- configurações de voz da Bela ---- */
-/* vozes pt-BR (se o aparelho não tiver nenhuma, mostra todas); no celular elas chegam depois da tela abrir */
-function ptVoices() {
-  var all = window.speechSynthesis ? speechSynthesis.getVoices() : [], pt = all.filter(function (x) { return /^pt/i.test(x.lang.replace('_', '-')); });
-  return pt.length ? pt : all;
-}
-function voiceOptions() {
-  var vs = ptVoices();
-  return vs.length ? vs.map(function (v) { return '<option value="' + esc(v.name) + '"' + (v.name === voiceName ? ' selected' : '') + '>' + esc(v.name) + ' (' + esc(v.lang) + ')</option>'; }).join('') : '<option value="">Voz padrão do aparelho</option>';
-}
-if (window.speechSynthesis) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function () { var sel = document.getElementById('vz-voice'); if (sel) sel.innerHTML = voiceOptions(); }; }
-SHEETS.voz = function () {
-  var vs = ptVoices();
-  showSheet('<div class="grab"></div><h2 id="sheetT">Configurações de voz</h2><div class="vz-row"><label for="vz-on">Voz da Bela ligada</label><input id="vz-on" type="checkbox"' + (voiceOn ? ' checked' : '') + '></div>' +
-    '<div class="fld" style="margin-top:14px"><label for="vz-voice">Voz</label><select id="vz-voice">' + (vs.length ? vs.map(function (v) { return '<option value="' + esc(v.name) + '"' + (v.name === voiceName ? ' selected' : '') + '>' + esc(v.name) + ' (' + esc(v.lang) + ')</option>'; }).join('') : '<option value="">Voz padrão do aparelho</option>') + '</select></div>' +
-    '<div class="fld"><label for="vz-rate">Velocidade <span class="vz-v" id="vz-rate-v">' + voiceRate.toFixed(2) + 'x</span></label><input id="vz-rate" type="range" min="0.6" max="1.8" step="0.05" value="' + voiceRate + '"></div>' +
-    '<div class="fld"><label for="vz-pitch">Tom <span class="vz-v" id="vz-pitch-v">' + voicePitch.toFixed(2) + '</span></label><input id="vz-pitch" type="range" min="0.5" max="2" step="0.05" value="' + voicePitch + '"></div>' +
-    '<div class="btns"><button class="btn ghost" type="button" data-act="voztest" data-keep="1">Testar voz</button><button class="btn ghost" type="button" data-act="vzdiag" data-keep="1">Diagnóstico</button><button class="btn" type="button" data-close="1">Concluir</button></div>' +
-    '<pre id="vz-diag" style="margin:12px 0 0;max-height:170px;overflow:auto;font:11px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;user-select:text;-webkit-user-select:text;background:rgba(0,0,0,.06);border-radius:8px;padding:8px">' + esc(DIAG.join('\n')) + '</pre>');
-};
-ACT.vzdiag = function () {
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, ss = window.speechSynthesis;
-  dg('app: ' + (navigator.standalone || matchMedia('(display-mode: standalone)').matches ? 'instalado na tela inicial' : 'navegador') + ' | https=' + isSecureContext);
-  dg('navegador: ' + (navigator.userAgent || '').slice(0, 110));
-  dg('voz(fala): ' + (ss ? 'ok, vozes=' + ss.getVoices().length + ', pt=' + ss.getVoices().filter(function (x) { return /^pt/i.test(x.lang); }).length : 'SEM SUPORTE'));
-  dg('reconhecimento(escuta): ' + (SR ? 'ok' : 'SEM SUPORTE'));
-  if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'microphone' }).then(function (r) { dg('permissão do microfone: ' + r.state); }, function () { dg('permissão do microfone: não consultável'); });
-};
-ACT.voztest = function () { var was = voiceOn; voiceOn = true; belaSpeak('Olá! Eu sou a Bela, assistente do seu negócio.', function () { voiceOn = was; }); };
-document.addEventListener('change', function (e) {
-  if (e.target.id === 'vz-on') { voiceOn = e.target.checked; if (!voiceOn && window.speechSynthesis) speechSynthesis.cancel(); if (window.setVoiceIco) window.setVoiceIco(); }
-  else if (e.target.id === 'vz-voice') voiceName = e.target.value;
-});
 
 /* ---- primeiro acesso (senha obrigatória) ---- */
 SHEETS.primeiroacesso = function () {
@@ -3658,8 +3610,6 @@ document.addEventListener('input', function (e) {
   else if (t.dataset && t.dataset.mask === 'cpf') maskCPF(t);
   else if (t.dataset && t.dataset.mask === 'cep') maskCEP(t);
   else if (t.id === 'f-email') emailSuggest(t);
-  else if (t.id === 'vz-rate') { voiceRate = +t.value; document.getElementById('vz-rate-v').textContent = voiceRate.toFixed(2) + 'x'; }
-  else if (t.id === 'vz-pitch') { voicePitch = +t.value; document.getElementById('vz-pitch-v').textContent = voicePitch.toFixed(2); }
   else if (t.id === 'wa-msg') waHref();
 });
 document.addEventListener('change', function (e) { if (e.target.id === 'wa-tipo') { var r = findRes(waCtx.id); if (r) { document.getElementById('wa-msg').value = gerarMsgWA(e.target.value, r); waHref(); } } });
