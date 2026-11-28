@@ -37,3 +37,12 @@ Celular/navegador (elo-voice.js)  ──WSS──►  elo-server (este servidor)
 ## Voz e modelo
 
 Voz `Enceladus` (a do Elo) e modelo `gemini-3.8-live` (v1beta), como no projeto do Elo; se o modelo não existir na sua conta, o servidor tenta `gemini-3.1-flash-live-preview`. Troque por `ELO_VOICE` / `ELO_GEMINI_MODEL`. A personalidade está em `elo_prompt.py`.
+
+## Instalação no servidor próprio (Windows, feita em 28/11/2026)
+
+- Programa em `C:\elo-server` (Python 3.14, venv em `.venv`), chave em `C:\elo-server\.env` (só Administrators/SYSTEM leem). Escuta apenas em `127.0.0.1:8787`.
+- Tarefa agendada **"Elo Voz (Recanto Bela Vista)"**: sobe com o Windows, roda como SYSTEM e reinicia sozinha se cair. Log em `C:\elo-server\elo.log`.
+- HTTPS pelo Caddy já existente (`C:\Caddy\Caddyfile`, bloco `elo.belavista.api.br` → `127.0.0.1:8787`). Backup do Caddyfile original: `C:\Caddy\Caddyfile.bak-elo-*`. O certificado é emitido sozinho quando o DNS existir.
+- **DNS (Registro.br):** registro tipo **A**, nome **elo**, valor **130.250.189.170**.
+- Atualizar o servidor: copie os arquivos novos para `C:\elo-server`, depois `Stop-ScheduledTask` e `Start-ScheduledTask` na tarefa acima.
+- Trocar a chave: edite `C:\elo-server\.env` e reinicie a tarefa.
