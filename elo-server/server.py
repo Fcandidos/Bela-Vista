@@ -27,14 +27,14 @@ import os
 import time
 from typing import Any
 
-import httpx
+import urllib.request
 import uvicorn
 from starlette.applications import Starlette
 from starlette.responses import JSONResponse
 from starlette.routing import Route, WebSocketRoute
 from starlette.websockets import WebSocket, WebSocketDisconnect, WebSocketState
 
-from elo_prompt import build_system_prompt
+from elo_prompt import build_system_prompt, sanitize_prefs
 from tools import build_tool_declarations, TOOL_NAMES
 
 logging.basicConfig(level=os.environ.get("ELO_LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -73,6 +73,9 @@ MAX_SESSIONS_TOTAL = int(os.environ.get("ELO_MAX_SESSIONS_TOTAL", "5"))
 TOOL_TIMEOUT = float(os.environ.get("ELO_TOOL_TIMEOUT", "60"))
 MAX_AUDIO_B64 = 64 * 1024  # um chunk de áudio do navegador tem ~2-8 KB; acima disso é abuso
 
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "voices.json"), encoding="utf-8") as _fh:
+    VOICES = {x["id"] for x in json.load(_fh)}  # as 32 vozes do Elo; só estas são aceitas do navegador
+
 _active: dict[str, int] = {}  # uid -> sessões abertas
 
 
@@ -82,12 +85,20 @@ async def verify_firebase_token(id_token: str) -> dict[str, Any] | None:
     if not id_token or len(id_token) > 4096:
         return None
     url = f"https://identitytoolkit.googleapis.com/v1/accounts:lookup?key={FIREBASE_API_KEY}"
-    try:
-        async with httpx.AsyncClient(timeout=8) as http:
-            r = await http.post(url, json={"idToken": id_token})
-        if r.status_code != 200:
+
+    def _lookup() -> dict[str, Any] | None:
+        req = urllib.request.Request(url, data=json.dumps({"idToken": id_token}).encode(), headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                return json.loads(resp.read())
+        except Exception:
             return None
-        users = r.json().get("users") or []
+
+    try:
+        data = await asyncio.to_thread(_lookup)
+        if not data:
+            return None
+        users = data.get("users") or []
         if not users:
             return None
         u = users[0]
@@ -112,17 +123,17 @@ def origin_ok(ws: WebSocket) -> bool:
 
 
 # --------------------------------------------------------------------------- Gemini
-def build_live_config(types: Any) -> Any:
+def build_live_config(types: Any, prefs: dict[str, Any]) -> Any:
     """Mesma configuração de voz do Elo (ws_server._build_live_connect_config), sem as ferramentas de PC."""
     return types.LiveConnectConfig(
         response_modalities=["AUDIO"],
-        system_instruction=build_system_prompt(),
+        system_instruction=build_system_prompt(prefs),
         tools=[types.Tool(function_declarations=build_tool_declarations(types))],
         input_audio_transcription=types.AudioTranscriptionConfig(language_codes=["pt-BR"]),
         output_audio_transcription=types.AudioTranscriptionConfig(language_codes=["pt-BR"]),
         speech_config=types.SpeechConfig(
             language_code="pt-BR",
-            voice_config=types.VoiceConfig(prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=VOICE)),
+            voice_config=types.VoiceConfig(prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=prefs["voice"])),
         ),
         realtime_input_config=types.RealtimeInputConfig(
             automatic_activity_detection=types.AutomaticActivityDetection(
@@ -178,7 +189,7 @@ async def live_endpoint(ws: WebSocket) -> None:
 
     _active[user["uid"]] = _active.get(user["uid"], 0) + 1
     try:
-        await run_session(ws, user)
+        await run_session(ws, user, sanitize_prefs(first.get("prefs"), VOICES))
     except WebSocketDisconnect:
         pass
     except Exception as exc:
@@ -201,20 +212,20 @@ def classify_error(exc: Exception) -> str:
     return "A conversa com o Elo foi interrompida. Toque no microfone para tentar de novo."
 
 
-async def run_session(ws: WebSocket, user: dict[str, Any]) -> None:
+async def run_session(ws: WebSocket, user: dict[str, Any], prefs: dict[str, Any]) -> None:
     from google import genai
     from google.genai import types
 
     client = genai.Client(http_options={"api_version": "v1beta"}, api_key=GEMINI_API_KEY)
-    config = build_live_config(types)
+    config = build_live_config(types, prefs)
     chain = [LIVE_MODEL] + [m for m in FALLBACK_MODELS if m != LIVE_MODEL]
 
     last_exc: Exception | None = None
     for model in chain:
         try:
             async with client.aio.live.connect(model=model if model.startswith("models/") else f"models/{model}", config=config) as session:
-                log.info("sessão aberta: %s (modelo %s)", user["email"], model)
-                await safe_send(ws, {"type": "ready", "model": model, "voice": VOICE})
+                log.info("sessão aberta: %s (modelo %s, %s, voz %s)", user["email"], model, prefs["persona"], prefs["voice"])
+                await safe_send(ws, {"type": "ready", "model": model, "voice": prefs["voice"], "persona": prefs["persona"]})
                 await pump(ws, session, types)
                 return
         except WebSocketDisconnect:
@@ -284,6 +295,7 @@ async def pump(ws: WebSocket, session: Any, types: Any) -> None:
             await session.send_tool_response(function_responses=[types.FunctionResponse(id=fc.id, name=fc.name, response=result)])
 
     tool_tasks: set[asyncio.Task] = set()
+    usage: dict[str, int] = {}
 
     async def gemini_to_browser() -> None:
         while True:  # session.receive() termina a cada turno; reabre até a sessão acabar
@@ -303,6 +315,9 @@ async def pump(ws: WebSocket, session: Any, types: Any) -> None:
                         fut = pending.pop(cid, None)
                         if fut and not fut.done():
                             fut.set_result({"erro": "cancelada"})
+                um = getattr(msg, "usage_metadata", None)
+                if um:  # contadores acumulados da sessão; o navegador faz a diferença por turno
+                    usage = {"in": int(getattr(um, "prompt_token_count", 0) or 0), "out": int(getattr(um, "response_token_count", 0) or 0)}
                 sc = getattr(msg, "server_content", None)
                 if not sc:
                     continue
@@ -317,7 +332,7 @@ async def pump(ws: WebSocket, session: Any, types: Any) -> None:
                         if part.inline_data and part.inline_data.data:
                             await safe_send(ws, {"type": "audio", "data": base64.b64encode(part.inline_data.data).decode("ascii")})
                 if sc.turn_complete:
-                    await safe_send(ws, {"type": "turn_complete"})
+                    await safe_send(ws, {"type": "turn_complete", "usage": usage})
             if not got_any:
                 return  # stream do Gemini fechou
 

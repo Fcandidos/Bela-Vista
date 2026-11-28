@@ -49,7 +49,7 @@
   var state = 'off';       /* off | connecting | listening | thinking | speaking */
   var seq = 0;             /* invalida conexões antigas se o usuário tocar duas vezes */
   var micOpen = false, ready = false, speakerOn = true;
-  var nextT = 0, sources = [], turnDone = true, idleTimer = null;
+  var nextT = 0, sources = [], turnDone = true, idleTimer = null, pendingGreet = '';
 
   function setState(s, txt) {
     state = s;
@@ -103,12 +103,12 @@
     var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
     var ui = cfg.ui || {};
     switch (m.type) {
-      case 'ready': ready = true; setState('listening', 'Ouvindo…'); break;
+      case 'ready': ready = true; setState('listening', 'Ouvindo…'); if (pendingGreet) { var g = pendingGreet; pendingGreet = ''; window.EloVoice.sendText(g); } break;
       case 'audio': turnDone = false; playPcm(new Int16Array(bytesFromB64(m.data).buffer)); break;
       case 'user_transcription': if (ui.user) ui.user(m.text || ''); break;
       case 'text': if (ui.bot) ui.bot(m.text || ''); break;
       case 'interrupted': stopPlayback(); turnDone = true; if (ui.endTurn) ui.endTurn(true); setState('listening', 'Ouvindo…'); break;
-      case 'turn_complete': turnDone = true; if (ui.endTurn) ui.endTurn(false); if (!sources.length && state !== 'off') setState('listening', 'Ouvindo…'); break;
+      case 'turn_complete': turnDone = true; if (m.usage && ui.usage) ui.usage(m.usage); if (ui.endTurn) ui.endTurn(false); if (!sources.length && state !== 'off') setState('listening', 'Ouvindo…'); break;
       case 'tool_call': runTool(m); break;
       case 'error': if (ui.error) ui.error(m.message || 'Erro na conversa com o Elo.', m.code); stop(); break;
     }
@@ -148,9 +148,33 @@
   }
 
   /* ---------------- ciclo de vida ---------------- */
-  function start() {
+  /* abre (ou reabre) só o WebSocket; microfone e áudio ficam como estão — usado também ao trocar Elo/Maya/voz */
+  function connectSocket(my) {
+    var ui = cfg.ui || {};
+    return Promise.resolve(cfg.getIdToken()).then(function (token) {
+      if (my !== seq) return false;
+      return new Promise(function (resolve) {
+        var sock = ws = new WebSocket(url()), opened = false;
+        sock.onopen = function () { opened = true; sock.send(JSON.stringify({ type: 'auth', idToken: token, prefs: cfg.getPrefs ? cfg.getPrefs() : undefined })); micOpen = true; resolve(true); };
+        sock.onmessage = function (ev) { if (my === seq && sock === ws) onMessage(ev); };
+        sock.onerror = function () { if (!opened && my === seq && sock === ws) { if (ui.error) ui.error('Não consegui falar com o servidor do Elo. Tente de novo em instantes.', 'offline'); stop(); resolve(false); } };
+        sock.onclose = function () { if (my === seq && sock === ws && state !== 'off') { if (!ready && ui.error) ui.error('Conexão com o Elo encerrada.', 'closed'); stop(); } };
+      });
+    });
+  }
+
+  function reconnect(greet) {
+    if (state === 'off') return start(greet);
+    var my = seq, ui = cfg.ui || {};
+    ready = false; micOpen = false; turnDone = true; stopPlayback();
+    try { if (ws) { ws.onmessage = ws.onerror = ws.onclose = null; if (ws.readyState <= 1) ws.close(); } } catch (e) {}
+    ws = null; pendingGreet = greet || ''; setState('connecting', 'Trocando…');
+    return connectSocket(my).catch(function (e) { if (my === seq) { if (ui.error) ui.error((e && e.message) || 'Não foi possível trocar.', 'start'); stop(); } return false; });
+  }
+
+  function start(greet) {
     if (state !== 'off') return Promise.resolve(false);
-    var my = ++seq, ui = cfg.ui || {};
+    var my = ++seq, ui = cfg.ui || {}; pendingGreet = typeof greet === 'string' ? greet : '';
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.WebSocket) {
       if (ui.error) ui.error('Este navegador não suporta conversa por voz.', 'unsupported'); return Promise.resolve(false);
     }
@@ -167,16 +191,7 @@
       return startCapture();
     }).then(function () {
       if (my !== seq) return false;
-      return cfg.getIdToken();
-    }).then(function (token) {
-      if (my !== seq || token === false) return false;
-      return new Promise(function (resolve) {
-        var sock = ws = new WebSocket(url()), opened = false;
-        sock.onopen = function () { opened = true; sock.send(JSON.stringify({ type: 'auth', idToken: token })); micOpen = true; resolve(true); };
-        sock.onmessage = function (ev) { if (my === seq) onMessage(ev); };
-        sock.onerror = function () { if (!opened) { if (my === seq && ui.error) ui.error('Não consegui falar com o servidor do Elo. Tente de novo em instantes.', 'offline'); stop(); resolve(false); } };
-        sock.onclose = function () { if (my === seq && state !== 'off') { if (!ready && ui.error) ui.error('Conexão com o Elo encerrada.', 'closed'); stop(); } };
-      });
+      return connectSocket(my);
     }).catch(function (e) {
       if (my !== seq) return false;
       if (ui.error) ui.error(e && e.name && /Error$/.test(e.name) ? micError(e) : (e && e.message) || 'Não foi possível iniciar o Elo.', 'start');
@@ -202,10 +217,12 @@
 
   window.EloVoice = {
     init: function (c) { cfg = c; return this; },
-    start: start,
+    start: function (g) { return start(g); },
+    reconnect: reconnect,
     stop: function () { stop(); },
     isActive: function () { return state !== 'off'; },
     isReady: function () { return ready; },
+    isPlaying: function () { return sources.length > 0; },
     sendText: function (t) {
       t = String(t || '').trim(); if (!t || !ws || ws.readyState !== 1 || !ready) return false;
       ws.send(JSON.stringify({ type: 'text', text: t })); setState('thinking', 'Pensando…'); return true;

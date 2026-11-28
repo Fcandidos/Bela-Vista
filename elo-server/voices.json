@@ -1,0 +1,162 @@
+[
+ {
+  "id": "Enceladus",
+  "gender": "Masculina",
+  "description": "Voz masculina potente, poderosa, firme e carismática — o brother parceiro oficial do Elo."
+ },
+ {
+  "id": "Despina",
+  "gender": "Feminina",
+  "description": "Voz feminina suave, calma e acolhedora (tom médio)."
+ },
+ {
+  "id": "Puck",
+  "gender": "Masculina",
+  "description": "Voz masculina animada, dinâmica, expressiva e ágil."
+ },
+ {
+  "id": "Charon",
+  "gender": "Masculina",
+  "description": "Voz masculina informativa, confiante e acolhedora."
+ },
+ {
+  "id": "Fenrir",
+  "gender": "Masculina",
+  "description": "Voz masculina entusiasmada, encorpada e enérgica."
+ },
+ {
+  "id": "Achird",
+  "gender": "Masculina",
+  "description": "Voz masculina amigável, serena e pausada (tom médio-grave)."
+ },
+ {
+  "id": "Algenib",
+  "gender": "Masculina",
+  "description": "Voz masculina rouca, executiva e profissional (tom grave)."
+ },
+ {
+  "id": "Algieba",
+  "gender": "Masculina",
+  "description": "Voz masculina tranquila e ponderada (tom grave)."
+ },
+ {
+  "id": "Alnilam",
+  "gender": "Masculina",
+  "description": "Voz masculina firme, ressonante e profunda (tom médio-grave)."
+ },
+ {
+  "id": "Iapetus",
+  "gender": "Masculina",
+  "description": "Voz masculina clara, madura e compenetrada (tom médio-grave)."
+ },
+ {
+  "id": "Orion",
+  "gender": "Masculina",
+  "description": "Voz masculina clássica, articulada e firme."
+ },
+ {
+  "id": "Orus",
+  "gender": "Masculina",
+  "description": "Voz masculina firme, enérgica e direta (tom médio-grave)."
+ },
+ {
+  "id": "Rasalgethi",
+  "gender": "Masculina",
+  "description": "Voz masculina informativa, robusta e pausada (tom médio)."
+ },
+ {
+  "id": "Sadachbia",
+  "gender": "Masculina",
+  "description": "Voz masculina alegre, atenta e paciente (tom grave)."
+ },
+ {
+  "id": "Sadaltager",
+  "gender": "Masculina",
+  "description": "Voz masculina intelectual, técnica e objetiva (tom médio)."
+ },
+ {
+  "id": "Schedar",
+  "gender": "Masculina",
+  "description": "Voz masculina equilibrada, firme e centrada (tom médio-grave)."
+ },
+ {
+  "id": "Umbriel",
+  "gender": "Masculina",
+  "description": "Voz masculina tranquila, grave e atmosférica (tom médio-grave)."
+ },
+ {
+  "id": "Zubenelgenubi",
+  "gender": "Masculina",
+  "description": "Voz masculina casual, audível e categórica (tom médio-grave)."
+ },
+ {
+  "id": "Achernar",
+  "gender": "Feminina",
+  "description": "Voz feminina calma, nítida e suave (tom agudo/suave)."
+ },
+ {
+  "id": "Aoede",
+  "gender": "Feminina",
+  "description": "Voz feminina descontraída, profunda e serena (tom médio)."
+ },
+ {
+  "id": "Autonoe",
+  "gender": "Feminina",
+  "description": "Voz feminina brilhante, calorosa e acolhedora (tom médio)."
+ },
+ {
+  "id": "Callirrhoe",
+  "gender": "Feminina",
+  "description": "Voz feminina descontraída, melódica e suave (tom médio)."
+ },
+ {
+  "id": "Erinome",
+  "gender": "Feminina",
+  "description": "Voz feminina clara, precisa e equilibrada (tom médio)."
+ },
+ {
+  "id": "Gacrux",
+  "gender": "Feminina",
+  "description": "Voz feminina madura, estável e segura (tom médio)."
+ },
+ {
+  "id": "Kore",
+  "gender": "Feminina",
+  "description": "Voz feminina firme, carinhosa, amiga e companheira (tom médio)."
+ },
+ {
+  "id": "Laomedeia",
+  "gender": "Feminina",
+  "description": "Voz feminina animada, refinada e fluida (tom agudo)."
+ },
+ {
+  "id": "Leda",
+  "gender": "Feminina",
+  "description": "Voz feminina jovem, afável e participativa (tom agudo)."
+ },
+ {
+  "id": "Pulcherrima",
+  "gender": "Feminina",
+  "description": "Voz feminina direta, nobre e harmoniosa (tom médio)."
+ },
+ {
+  "id": "Sulafat",
+  "gender": "Feminina",
+  "description": "Voz feminina calorosa, aberta e simpática (tom médio)."
+ },
+ {
+  "id": "Ursa",
+  "gender": "Feminina",
+  "description": "Voz feminina firme, assertiva e confiável."
+ },
+ {
+  "id": "Vindemiatrix",
+  "gender": "Feminina",
+  "description": "Voz feminina gentil, analítica e articulada (tom médio)."
+ },
+ {
+  "id": "Zephyr",
+  "gender": "Feminina",
+  "description": "Voz feminina brilhante, jovem (~18 anos), suave, doce, alegre e animada — padrão oficial da Maya."
+ }
+]

@@ -197,6 +197,11 @@ h2 { font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
 .chips { display: flex; gap: 10px; overflow-x: auto; margin: 0 calc(-1 * max(20px, env(safe-area-inset-right, 0px))); padding: 2px max(20px, env(safe-area-inset-right, 0px)); scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
 .chip { flex: none; padding: 11px 20px; border-radius: 999px; background: var(--card); font-size: 14.5px; font-weight: 600; box-shadow: var(--shadow); min-height: 46px; }
+.ec-tabs { margin-bottom: 14px; }
+.vlist { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; margin: 12px 0; padding: 2px; }
+.vitem { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; text-align: left; padding: 12px 14px; border-radius: 14px; background: var(--bg); border: 2px solid transparent; }
+.vitem b { font-size: 15px; } .vitem small { color: var(--muted); font-weight: 700; align-self: center; } .vitem span { grid-column: 1 / -1; font-size: 13px; color: var(--muted); }
+.vitem[aria-checked="true"] { border-color: var(--green); background: var(--green-soft); }
 .chip[aria-pressed="true"], .seg button[aria-pressed="true"] { background: var(--forest); color: #fff; }
 :root[data-theme="dark"] .chip[aria-pressed="true"], :root[data-theme="dark"] .seg button[aria-pressed="true"], :root[data-theme="dark"] .metric.dark { background: var(--lime); color: #11230a; }
 :root[data-theme="dark"] .metric.dark .l, :root[data-theme="dark"] .metric.dark .s, :root[data-theme="dark"] .metric.dark b { color: #11230a; }
@@ -1273,7 +1278,7 @@ html:root[data-theme="dark"]:not(.zz) .nav-in { box-shadow: 0 -12px 34px rgba(0,
     <section class="view" id="v-bela" hidden>
       <div class="page-head phead">
         <div><h1 class="page-t">Elo</h1><p class="page-s">Assistente inteligente do Recanto Bela Vista</p></div>
-        <div class="bela-acts"><button class="round" id="belaMic" type="button" aria-label="Falar com o Elo" aria-pressed="false"></button><button class="round" id="voiceBtn" aria-label="Voz do Elo ligada" aria-pressed="true"></button><button class="round" id="belaHome" type="button" aria-label="Voltar ao início"></button></div>
+        <div class="bela-acts"><button class="round" id="eloCfg" type="button" aria-label="Configurações do Elo"></button><button class="round" id="belaMic" type="button" aria-label="Falar com o Elo" aria-pressed="false"></button><button class="round" id="voiceBtn" aria-label="Voz do Elo ligada" aria-pressed="true"></button><button class="round" id="belaHome" type="button" aria-label="Voltar ao início"></button></div>
       </div>
       <div class="orb-wrap">
         <div class="orb" id="orb" data-state="idle" aria-hidden="true"><canvas id="orbCv"></canvas></div>
@@ -1425,6 +1430,7 @@ html:root[data-theme="dark"]:not(.zz) .nav-in { box-shadow: 0 -12px 34px rgba(0,
 <div class="homebar" aria-hidden="true"></div>
 </div></div></div>
 
+<script src="elo-voices.js"></script>
 <script src="elo-voice.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1496,6 +1502,7 @@ Object.assign(P, {
   doc: '<path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM14 3v5h5M9 13h6M9 17h4"/>',
   auto: '<circle cx="12" cy="12" r="8.500"/><path d="M12 3.500v17"/>'
 });
+P.sliders = '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>';
 function ic(n) { return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + (P[n] || '') + '</svg>'; }
 function hydrate(root) { (root || document).querySelectorAll('[data-i]').forEach(function (el) { el.innerHTML = ic(el.dataset.i); el.removeAttribute('data-i'); }); }
 
@@ -2113,6 +2120,24 @@ var ELO_TOOLS = {
     }).sort(function (x, y) { return primeira(x) < primeira(y) ? -1 : 1; });
     return { total: l.length, reservas: l.slice(0, 15).map(function (r) { return { codigo: r.id, cliente: r.nome, data: fmtDate(primeira(r)), tipo: r.tipo, total: r.total, sinal: r.sinal, status: r.status, pagamento: r.pagamento }; }) };
   },
+  previsao_tempo: function (a) {
+    var d = validDate(a.data) ? a.data : HOJE;
+    return eloGeo().then(function (g) {
+      if (!g) return { erro: 'A cidade do Recanto ainda não foi configurada. Peça para abrir Configurações do Elo, aba Clima.' };
+      var u = 'https://api.open-meteo.com/v1/forecast?latitude=' + g.lat + '&longitude=' + g.lon + '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum&timezone=America%2FSao_Paulo&forecast_days=16';
+      return fetch(u).then(function (r) { if (!r.ok) throw new Error('serviço de clima indisponível'); return r.json(); }).then(function (j) {
+        var i = j.daily.time.indexOf(d);
+        if (i < 0) return { erro: 'Só tenho previsão para os próximos 16 dias.' };
+        return { cidade: g.nome, data: fmtDate(d), minima_c: Math.round(j.daily.temperature_2m_min[i]), maxima_c: Math.round(j.daily.temperature_2m_max[i]), chance_chuva_pct: j.daily.precipitation_probability_max[i], chuva_mm: j.daily.precipitation_sum[i] };
+      });
+    });
+  },
+  trocar_assistente: function (a) {
+    var to = String(a.quem || '').toLowerCase() === 'maya' ? 'maya' : 'elo';
+    if (to === ELO_CFG.persona) return { ok: true, aviso: 'Quem está atendendo já é ' + eloName(to) + '.' };
+    eloPendingSwitch = to; clearTimeout(eloSwitchTimer); eloSwitchTimer = setTimeout(eloDoSwitch, 20000);
+    return { ok: true, aviso: 'Troca marcada. Despeça-se com carinho em uma frase curta; ' + eloName(to) + ' entra em seguida.' };
+  },
   /* abre a ficha de Nova Reserva preenchida; quem salva é a pessoa (CPF, endereço e validações do formulário) */
   preparar_reserva: function (a) {
     var d = String(a.data || '');
@@ -2130,6 +2155,61 @@ var ELO_TOOLS = {
     return { ok: true, aviso: 'Ficha aberta na tela. Falta conferir CPF e endereço e tocar em Salvar reserva.' };
   }
 };
+/* ---------- Configurações do Elo/Maya (guardadas neste aparelho) ---------- */
+var ELO_CFG = (function () {
+  var d = { persona: 'elo', userName: '', eloName: 'Elo', mayaName: 'Maya', eloVoice: 'Enceladus', mayaVoice: 'Zephyr', eloExtra: '', mayaExtra: '', city: '', lat: '', lon: '' };
+  try { var s = JSON.parse(localStorage.getItem('elo_cfg') || '{}'); Object.keys(d).forEach(function (k) { if (typeof s[k] === 'string') d[k] = s[k]; }); } catch (e) {}
+  if (d.persona !== 'maya') d.persona = 'elo';
+  return d;
+})();
+function eloSave() { try { localStorage.setItem('elo_cfg', JSON.stringify(ELO_CFG)); } catch (e) {} }
+function eloIsMaya() { return ELO_CFG.persona === 'maya'; }
+function eloName(p) { return (p === 'maya' ? ELO_CFG.mayaName : ELO_CFG.eloName) || (p === 'maya' ? 'Maya' : 'Elo'); }
+function eloPrefs() {
+  var m = eloIsMaya();
+  return { persona: ELO_CFG.persona, voice: m ? ELO_CFG.mayaVoice : ELO_CFG.eloVoice, agentName: eloName(ELO_CFG.persona), otherName: eloName(m ? 'elo' : 'maya'), userName: ELO_CFG.userName, extra: m ? ELO_CFG.mayaExtra : ELO_CFG.eloExtra };
+}
+function eloApplyNames() {
+  var n = eloName(ELO_CFG.persona), t = document.querySelector('#v-bela .page-t'), vt = document.getElementById('orbTxt'), wasIdle = vt && vt.textContent === ELO_IDLE;
+  ELO_IDLE = 'Toque no microfone e fale com ' + n;
+  if (t) t.textContent = n; if (wasIdle && vt) vt.textContent = ELO_IDLE;
+  var mic = document.getElementById('belaMic'); if (mic && !EloVoice.isActive()) mic.setAttribute('aria-label', 'Falar com ' + n);
+  var ai = document.getElementById('askIn'); if (ai) ai.placeholder = 'Pergunte algo a ' + n + '…';
+  document.body.dataset.eloPersona = ELO_CFG.persona;
+}
+/* consumo de IA (tokens) por dia, só neste aparelho */
+var eloLastU = { in: 0, out: 0 };
+function eloUsageGet() { try { return JSON.parse(localStorage.getItem('elo_usage') || '{}'); } catch (e) { return {}; } }
+function eloUsageAdd(u) {
+  var di = Math.max(0, (u.in || 0) - eloLastU.in), dout = Math.max(0, (u.out || 0) - eloLastU.out); eloLastU = { in: u.in || 0, out: u.out || 0 };
+  if (!di && !dout) return;
+  var all = eloUsageGet(), k = isoToday(); all[k] = all[k] || { in: 0, out: 0 }; all[k].in += di; all[k].out += dout;
+  try { localStorage.setItem('elo_usage', JSON.stringify(all)); } catch (e) {}
+}
+/* troca Elo <-> Maya (por voz ou pelo painel) sem derrubar o microfone */
+var eloPendingSwitch = '', eloSwitchTimer = null;
+function eloGreet() { return '[Sistema] Você acabou de assumir a conversa no lugar de ' + eloName(eloIsMaya() ? 'elo' : 'maya') + '. Cumprimente a pessoa em uma frase curta, apresentando-se pelo seu nome.'; }
+function eloDoSwitch() {
+  var to = eloPendingSwitch; if (!to) return; eloPendingSwitch = ''; clearTimeout(eloSwitchTimer);
+  ELO_CFG.persona = to; eloSave(); eloApplyNames(); toast('Agora quem atende é ' + eloName(to) + '.');
+  if (EloVoice.isActive()) EloVoice.reconnect(eloGreet());
+}
+function eloMaybeSwitch() {
+  if (!eloPendingSwitch) return; var tries = 0;
+  (function w() { if (!eloPendingSwitch) return; if (EloVoice.isPlaying() && tries++ < 40) { setTimeout(w, 200); return; } eloDoSwitch(); })();
+}
+/* cidade do Recanto -> coordenadas (Open-Meteo, sem chave) para a previsão do tempo */
+function eloGeocode(q) {
+  var nome = String(q || '').split(',')[0].trim(); if (!nome) return Promise.resolve(null);
+  return fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=pt&countryCode=BR&name=' + encodeURIComponent(nome)).then(function (r) { return r.json(); }).then(function (j) {
+    var x = j && j.results && j.results[0]; return x ? { lat: x.latitude, lon: x.longitude, nome: x.name + (x.admin1 ? ', ' + x.admin1 : '') } : null;
+  });
+}
+function eloGeo() {
+  if (ELO_CFG.lat && ELO_CFG.lon) return Promise.resolve({ lat: +ELO_CFG.lat, lon: +ELO_CFG.lon, nome: ELO_CFG.city || 'o Recanto' });
+  if (!ELO_CFG.city) return Promise.resolve(null);
+  return eloGeocode(ELO_CFG.city).then(function (g) { if (g) { ELO_CFG.lat = String(g.lat); ELO_CFG.lon = String(g.lon); eloSave(); } return g; });
+}
 function addMsg(q, a, instant) {
   var chat = document.getElementById('chat');
   var rows = a.rows.map(function (r) { return '<div class="kv"><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>'; }).join('');
@@ -2172,15 +2252,17 @@ function belaInit() {
   function setV() { var on = EloVoice.getSpeaker(); vb.innerHTML = ic(on ? 'vol' : 'volx'); vb.setAttribute('aria-pressed', on); vb.setAttribute('aria-label', on ? 'Voz do Elo ligada' : 'Voz do Elo desligada'); }
   vb.onclick = function () { EloVoice.setSpeaker(!EloVoice.getSpeaker()); setV(); toast(EloVoice.getSpeaker() ? 'Voz do Elo ligada.' : 'Voz do Elo desligada.'); };
   var bh = document.getElementById('belaHome'); bh.innerHTML = ic('home'); bh.onclick = function () { go('inicio'); };
-  function micUi() { var on = EloVoice.isActive(); mb.innerHTML = ic('mic'); mb.setAttribute('aria-pressed', on); mb.setAttribute('aria-label', on ? 'Encerrar conversa com o Elo' : 'Falar com o Elo'); mb.classList.toggle('on', on); }
+  function micUi() { var on = EloVoice.isActive(); mb.innerHTML = ic('mic'); mb.setAttribute('aria-pressed', on); mb.setAttribute('aria-label', on ? 'Encerrar conversa' : 'Falar com ' + eloName(ELO_CFG.persona)); mb.classList.toggle('on', on); }
   EloVoice.init({
     getIdToken: function () {
       var u = window.LV && LV.auth && LV.auth.currentUser;
       return u ? u.getIdToken() : Promise.reject(new Error('Entre no aplicativo para falar com o Elo.'));
     },
     tools: ELO_TOOLS,
+    getPrefs: eloPrefs,
     ui: {
       state: function (s, txt) {
+        if (s === 'connecting') eloLastU = { in: 0, out: 0 };
         if (s === 'off') orbState('idle', ELO_IDLE);
         else if (s === 'listening') orbState('idle', 'Ouvindo…');
         else if (s === 'speaking') orbState('speaking', 'Falando…');
@@ -2189,7 +2271,8 @@ function belaInit() {
       },
       user: function (t) { eloAppend('me', t); },
       bot: function (t) { eloAppend('bot', t); },
-      endTurn: eloEndTurn,
+      endTurn: function (interrupted) { eloEndTurn(); if (!interrupted) eloMaybeSwitch(); },
+      usage: eloUsageAdd,
       tool: function (name) { if (name === 'consultar_negocio' && eloCard) { eloEndTurn(); addMsg(null, eloCard); eloCard = null; } },
       error: function (m) { toast(m); },
       stopped: function () { eloEndTurn(); micUi(); setBusy(false); }
@@ -2197,7 +2280,8 @@ function belaInit() {
   });
   mb.onclick = function () { if (EloVoice.isActive()) EloVoice.stop(); else EloVoice.start(); micUi(); };
   window.belaMicOff = function () { if (EloVoice.isActive()) EloVoice.stop(); };
-  micUi(); setV(); orbState('idle', ELO_IDLE); ask('Quanto faturei esse mês?', true);
+  var cg = document.getElementById('eloCfg'); cg.innerHTML = ic('sliders'); cg.onclick = function () { openSheet('eloCfg'); };
+  eloApplyNames(); micUi(); setV(); orbState('idle', ELO_IDLE); ask('Quanto faturei esse mês?', true);
 }
 
 /* ---------- animações auxiliares ---------- */
@@ -3401,6 +3485,91 @@ ACT.lembr = function (nome) {
 };
 
 
+
+/* ---- Configurações do Elo e da Maya (folha com abas) ---- */
+var EC = { tab: 'geral', who: 'elo', q: '', g: 'all' };
+SHEETS.eloCfg = function (tab) {
+  ecSnap = ecSig(); EC.tab = tab || 'geral'; EC.who = ELO_CFG.persona; EC.q = ''; EC.g = 'all';
+  var TABS_EC = [['geral', 'Geral'], ['vozes', 'Vozes'], ['clima', 'Clima'], ['alma', 'Personalidade'], ['uso', 'Consumo']];
+  showSheet('<div class="grab"></div><h2 id="sheetT">Configurações do Elo</h2><div class="chips ec-tabs" id="ecTabs" role="group" aria-label="Seções">' +
+    TABS_EC.map(function (t) { return '<button class="chip" type="button" data-ect="' + t[0] + '" aria-pressed="false">' + t[1] + '</button>'; }).join('') + '</div>' +
+    '<div id="ecBody"></div><div class="btns"><button class="btn" type="button" id="ecDone" data-close="1">Concluir</button></div>');
+  document.getElementById('ecTabs').onclick = function (e) { var b = e.target.closest('[data-ect]'); if (b) { EC.tab = b.dataset.ect; ecRender(); } };
+  document.getElementById('ecDone').addEventListener('click', ecApplyLive);
+  ecRender();
+};
+/* se estiver conversando e algo mudou, aplica na hora (nome, voz, personalidade) */
+var ecSnap = '';
+function ecSig() { return JSON.stringify(eloPrefs()); }
+function ecApplyLive() { eloSave(); eloApplyNames(); if (EloVoice.isActive() && ecSig() !== ecSnap) EloVoice.reconnect('[Sistema] As configurações mudaram. Diga uma frase curta confirmando, com o seu nome.'); }
+function ecWhoSeg() {
+  return '<div class="seg" role="group" aria-label="Assistente">' + ['elo', 'maya'].map(function (p) { return '<button type="button" data-ecw="' + p + '" aria-pressed="' + (EC.who === p) + '">' + esc(eloName(p)) + '</button>'; }).join('') + '</div>';
+}
+function ecRender() {
+  document.querySelectorAll('#ecTabs [data-ect]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.ect === EC.tab); });
+  var body = document.getElementById('ecBody'), h = '', w = EC.who, wn = eloName(w);
+  if (EC.tab === 'geral') {
+    h = '<div class="fld"><label for="ec-user">Seu nome (como o assistente deve te chamar)</label><input id="ec-user" type="text" maxlength="40" autocomplete="off" value="' + esc(ELO_CFG.userName) + '" placeholder="Ex.: Robson"></div>' +
+      '<div class="fld"><label for="ec-elo">Nome do Elo</label><input id="ec-elo" type="text" maxlength="30" autocomplete="off" value="' + esc(ELO_CFG.eloName) + '"></div>' +
+      '<div class="fld"><label for="ec-maya">Nome da Maya</label><input id="ec-maya" type="text" maxlength="30" autocomplete="off" value="' + esc(ELO_CFG.mayaName) + '"></div>' +
+      '<div class="fld"><label>Quem atende agora</label>' + ecWhoSeg().replace('data-ecw', 'data-ecp') + '<p class="hint" style="margin:6px 0 0">Você também pode dizer “chama a ' + esc(eloName('maya')) + '” ou “volta pro ' + esc(eloName('elo')) + '” durante a conversa.</p></div>' +
+      '<p class="hint">A chave do Gemini fica guardada no servidor do Elo, por segurança; ela não aparece aqui. Estas configurações valem só neste aparelho.</p>';
+  } else if (EC.tab === 'vozes') {
+    var cur = w === 'maya' ? ELO_CFG.mayaVoice : ELO_CFG.eloVoice, q = norm(EC.q);
+    var list = (window.ELO_VOICES || []).filter(function (v) { return (EC.g === 'all' || (EC.g === 'm' ? v.gender === 'Masculina' : v.gender === 'Feminina')) && (!q || norm(v.id + ' ' + v.description).indexOf(q) > -1); });
+    h = '<div class="fld"><label>Voz de</label>' + ecWhoSeg() + '</div>' +
+      '<div class="fld"><label for="ec-q">Buscar voz</label><input id="ec-q" type="search" autocomplete="off" placeholder="Nome ou estilo (calma, grave, animada…)" value="' + esc(EC.q) + '"></div>' +
+      '<div class="chips" id="ecG" role="group" aria-label="Filtro">' + [['all', 'Todas (' + (window.ELO_VOICES || []).length + ')'], ['m', 'Masculinas'], ['f', 'Femininas']].map(function (x) { return '<button class="chip" type="button" data-ecg="' + x[0] + '" aria-pressed="' + (EC.g === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="vlist" id="ecV" role="radiogroup" aria-label="Vozes">' + (list.length ? list.map(function (v) { return '<button type="button" class="vitem" role="radio" data-ecv="' + esc(v.id) + '" aria-checked="' + (v.id === cur) + '"><b>' + esc(v.id) + '</b><small>' + esc(v.gender) + '</small><span>' + esc(v.description) + '</span></button>'; }).join('') : '<p class="empty">Nenhuma voz encontrada.</p>') + '</div>' +
+      '<div class="btns"><button class="btn ghost" type="button" id="ecTest">' + ic('vol') + 'Ouvir ' + esc(cur) + '</button></div>';
+  } else if (EC.tab === 'clima') {
+    h = '<div class="fld"><label for="ec-city">Cidade do Recanto</label><input id="ec-city" type="text" maxlength="60" autocomplete="off" value="' + esc(ELO_CFG.city) + '" placeholder="Ex.: Uberaba, MG"></div>' +
+      '<div class="btns"><button class="btn ghost" type="button" id="ecLoc">' + ic('map') + 'Localizar cidade</button></div>' +
+      '<p class="hint" id="ecLocSt">' + (ELO_CFG.lat ? 'Localização salva: ' + esc(ELO_CFG.city) + ' (' + (+ELO_CFG.lat).toFixed(2) + ', ' + (+ELO_CFG.lon).toFixed(2) + ').' : 'Informe a cidade para o assistente consultar a previsão do tempo das festas (próximos 16 dias, fonte Open-Meteo).') + '</p>';
+  } else if (EC.tab === 'alma') {
+    var ex = w === 'maya' ? ELO_CFG.mayaExtra : ELO_CFG.eloExtra;
+    h = '<div class="fld"><label>Personalidade de</label>' + ecWhoSeg() + '</div>' +
+      '<div class="fld"><label for="ec-extra">Instruções extras para ' + esc(wn) + ' <span class="vz-v" id="ec-cnt" style="float:right;font-weight:700">' + ex.length + '/1500</span></label><textarea id="ec-extra" maxlength="1500" rows="7" placeholder="Ex.: Fale um pouco mais devagar. Chame os clientes de “senhor” e “senhora”. Sempre ofereça enviar o contrato.">' + esc(ex) + '</textarea></div>' +
+      '<p class="hint">' + esc(wn) + ' já vem ' + (w === 'maya' ? 'doce, carinhosa e acolhedora' : 'alegre, parceiro e carismático') + '. O que você escrever aqui só ajusta o jeito de falar; as regras de segurança e as ferramentas não mudam.</p>';
+  } else {
+    var U = eloUsageGet(), hoje = isoToday(), mes = hoje.slice(0, 7), t = U[hoje] || { in: 0, out: 0 }, m = { in: 0, out: 0 };
+    Object.keys(U).forEach(function (k) { if (k.indexOf(mes) === 0) { m.in += U[k].in; m.out += U[k].out; } });
+    var usd = function (x) { return (x.in * 0.70 + x.out * 2.00) / 1e6; }, n0 = function (x) { return x.toLocaleString('pt-BR'); };
+    h = '<div class="sum">' + kvr('Hoje · entrada (tokens)', n0(t.in)) + kvr('Hoje · saída (tokens)', n0(t.out)) + kvr('Hoje · custo estimado', 'US$ ' + usd(t).toFixed(3).replace('.', ',')) +
+      kvr('Mês · entrada (tokens)', n0(m.in)) + kvr('Mês · saída (tokens)', n0(m.out)) + kvr('Mês · custo estimado', 'US$ ' + usd(m).toFixed(3).replace('.', ',')) + '</div>' +
+      '<p class="hint">Estimativa com base no preço do Gemini Live (áudio: entrada ~US$ 0,70 e saída ~US$ 2,00 por milhão de tokens). Conta só as conversas feitas neste aparelho; o valor real está no painel do Google AI Studio.</p>' +
+      '<div class="btns"><button class="btn ghost" type="button" id="ecZero">Zerar contagem</button></div>';
+  }
+  body.innerHTML = h; ecWire(body);
+}
+function ecWire(body) {
+  body.querySelectorAll('[data-ecw]').forEach(function (b) { b.onclick = function () { EC.who = b.dataset.ecw; ecRender(); }; });
+  body.querySelectorAll('[data-ecp]').forEach(function (b) { b.onclick = function () { ELO_CFG.persona = b.dataset.ecp; EC.who = ELO_CFG.persona; eloSave(); eloApplyNames(); ecRender(); }; });
+  var $ = function (id) { return document.getElementById(id); };
+  if ($('ec-user')) $('ec-user').oninput = function () { ELO_CFG.userName = this.value.trim(); eloSave(); };
+  if ($('ec-elo')) $('ec-elo').oninput = function () { ELO_CFG.eloName = this.value.trim() || 'Elo'; eloSave(); eloApplyNames(); };
+  if ($('ec-maya')) $('ec-maya').oninput = function () { ELO_CFG.mayaName = this.value.trim() || 'Maya'; eloSave(); eloApplyNames(); };
+  if ($('ec-q')) $('ec-q').oninput = function () { EC.q = this.value; var pos = this.selectionStart; ecRender(); var q = $('ec-q'); q.focus(); try { q.setSelectionRange(pos, pos); } catch (e) {} };
+  body.querySelectorAll('[data-ecg]').forEach(function (b) { b.onclick = function () { EC.g = b.dataset.ecg; ecRender(); }; });
+  body.querySelectorAll('[data-ecv]').forEach(function (b) { b.onclick = function () { if (EC.who === 'maya') ELO_CFG.mayaVoice = b.dataset.ecv; else ELO_CFG.eloVoice = b.dataset.ecv; eloSave(); ecRender(); }; });
+  if ($('ecTest')) $('ecTest').onclick = function () {
+    ELO_CFG.persona = EC.who; eloSave(); eloApplyNames(); ecSnap = ecSig();
+    var g = '[Sistema] Teste de voz: diga olá em uma frase curta, com o seu nome.';
+    if (EloVoice.isActive()) EloVoice.reconnect(g); else EloVoice.start(g);
+  };
+  if ($('ecLoc')) $('ecLoc').onclick = function () {
+    var v = $('ec-city').value.trim(), st = $('ecLocSt'); if (!v) { st.textContent = 'Digite o nome da cidade.'; return; }
+    st.textContent = 'Procurando…';
+    eloGeocode(v).then(function (g) {
+      if (!g) { st.textContent = 'Não encontrei essa cidade no Brasil. Confira o nome.'; return; }
+      ELO_CFG.city = g.nome; ELO_CFG.lat = String(g.lat); ELO_CFG.lon = String(g.lon); eloSave(); $('ec-city').value = g.nome;
+      st.textContent = 'Localização salva: ' + g.nome + ' (' + g.lat.toFixed(2) + ', ' + g.lon.toFixed(2) + ').';
+    }, function () { st.textContent = 'Sem conexão para localizar a cidade.'; });
+  };
+  if ($('ec-city')) $('ec-city').oninput = function () { ELO_CFG.city = this.value.trim(); ELO_CFG.lat = ''; ELO_CFG.lon = ''; eloSave(); };
+  if ($('ec-extra')) $('ec-extra').oninput = function () { if (EC.who === 'maya') ELO_CFG.mayaExtra = this.value; else ELO_CFG.eloExtra = this.value; $('ec-cnt').textContent = this.value.length + '/1500'; eloSave(); };
+  if ($('ecZero')) $('ecZero').onclick = function () { try { localStorage.removeItem('elo_usage'); } catch (e) {} ecRender(); toast('Contagem zerada.'); };
+}
 
 /* ---- primeiro acesso (senha obrigatória) ---- */
 SHEETS.primeiroacesso = function () {

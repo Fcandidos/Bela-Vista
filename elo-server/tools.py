@@ -1,6 +1,6 @@
 """Declaração das ferramentas do Elo. A execução acontece no navegador (elo-voice.js), onde estão os dados do negócio."""
 
-TOOL_NAMES = {"consultar_negocio", "verificar_disponibilidade", "listar_reservas", "preparar_reserva"}
+TOOL_NAMES = {"consultar_negocio", "verificar_disponibilidade", "listar_reservas", "preparar_reserva", "trocar_assistente", "previsao_tempo"}
 
 
 def build_tool_declarations(types):
@@ -45,5 +45,19 @@ def build_tool_declarations(types):
                 "sinal": S(type=T.NUMBER, description="Sinal já pago em reais (0 se não houver)."),
                 "observacao": S(type=T.STRING, description="Observação opcional."),
             }, required=["nome", "data"]),
+        ),
+        types.FunctionDeclaration(
+            name="trocar_assistente",
+            description="Passa a conversa para a outra assistente (Elo <-> Maya). Só chame quando a pessoa pedir claramente para trocar.",
+            parameters=S(type=T.OBJECT, properties={
+                "quem": S(type=T.STRING, description="'elo' ou 'maya'."),
+            }, required=["quem"]),
+        ),
+        types.FunctionDeclaration(
+            name="previsao_tempo",
+            description="Previsão do tempo (temperatura mínima/máxima e chance de chuva) para uma data nos próximos 16 dias, na cidade configurada do Recanto. Útil para festas ao ar livre.",
+            parameters=S(type=T.OBJECT, properties={
+                "data": S(type=T.STRING, description="Data AAAA-MM-DD (vazio = hoje)."),
+            }),
         ),
     ]
