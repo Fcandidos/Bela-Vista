@@ -6375,7 +6375,7 @@ function gerarMsgWA(tipo, r) {
   const dataFmt = data ? fmtDate(data) : 'a confirmar';
   const saldo = Math.max(0, (Number(r.total)||0) - (Number(r.sinal)||0));
   const templates = {
-    confirmacao: `Olá, *${nome}*! 🎉\n\nSua reserva na *Bela Vista* foi confirmada com sucesso!\n\n📋 *Código:* ${r.codigo}\n📅 *Data:* ${dataFmt}\n🎊 *Evento:* ${r.tipo||'Evento especial'}\n💰 *Total:* R$ ${formatBRL(r.total)}\n\nEm caso de dúvidas, estamos à disposição. Até a festa! 🥂`,
+    confirmacao: `Olá, *${nome}*! 🎉\n\nSua reserva no *Recanto Bela Vista* foi confirmada com sucesso!\n\n📋 *Código:* ${r.codigo}\n📅 *Data:* ${dataFmt}\n🎊 *Evento:* ${r.tipo||'Evento especial'}\n💰 *Total:* R$ ${formatBRL(r.total)}\n\nEm caso de dúvidas, estamos à disposição. Até a festa! 🥂`,
     lembrete_pagamento: `Olá, *${nome}*! 😊\n\nPassando para lembrar que o pagamento da sua reserva *${r.codigo}* ainda está pendente.\n\n💳 *Saldo restante:* R$ ${formatBRL(saldo)}\n📅 *Data do evento:* ${dataFmt}\n\n*Chave PIX:* robsontxs@yahoo.com.br\n\nQualquer dúvida, estamos aqui! 🙏`,
     lembrete_evento: `Olá, *${nome}*! 📅\n\nSeu evento na *Bela Vista* está chegando!\n\n🎊 *Data:* ${dataFmt}\n📋 *Reserva:* ${r.codigo}\n\nLembre-se de confirmar todos os detalhes com antecedência. Qualquer dúvida, é só chamar! 🏛️`,
     lembrete_retorno: `Olá, *${nome}*! 😊\n\nJá faz 1 mês desde a sua última reserva com a gente. Que tal agendar novamente? 🗓️\n\nEstamos com datas disponíveis e adoraríamos receber você de volta na *Bela Vista*!\n\n✨ Espaço premium • Estrutura completa • Memórias inesquecíveis\n\nFala com a gente! 🥂`,
