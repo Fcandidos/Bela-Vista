@@ -129,8 +129,7 @@ def build_live_config(types: Any, prefs: dict[str, Any]) -> Any:
         response_modalities=["AUDIO"],
         system_instruction=build_system_prompt(prefs),
         tools=[types.Tool(function_declarations=build_tool_declarations(types))],
-        input_audio_transcription=types.AudioTranscriptionConfig(language_codes=["pt-BR"]),
-        output_audio_transcription=types.AudioTranscriptionConfig(language_codes=["pt-BR"]),
+        # sem transcrição: o app não mostra mais o texto da conversa por voz (as respostas aparecem em cards)
         speech_config=types.SpeechConfig(
             language_code="pt-BR",
             voice_config=types.VoiceConfig(prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=prefs["voice"])),

@@ -7,7 +7,9 @@ const esbuild = require(ELO + "/node_modules/esbuild");
 const entry = path.join(__dirname, "entry.ts");
 fs.writeFileSync(entry, `
 import { createOrb } from "${ELO}/src/orb.ts";
+import { createWeatherCard } from "${path.join(__dirname, "weather-card.ts").split(path.sep).join("/")}";
 (window as any).EloOrb = { create: createOrb };
+(window as any).EloWeather = { create: createWeatherCard };
 `);
 
 const rewrite = {

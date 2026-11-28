@@ -87,6 +87,7 @@
   function runTool(m) {
     var fn = cfg.tools && cfg.tools[m.name];
     setState('thinking', 'Consultando…');
+    if (cfg.ui && cfg.ui.toolStart) { try { cfg.ui.toolStart(m.name); } catch (e) {} }
     var done = function (res) {
       if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'tool_result', id: m.id, result: res }));
       if (state === 'thinking') setState('listening', 'Ouvindo…');

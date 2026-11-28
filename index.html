@@ -198,6 +198,31 @@ h2 { font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
 .chips::-webkit-scrollbar { display: none; }
 .chip { flex: none; padding: 11px 20px; border-radius: 999px; background: var(--card); font-size: 14.5px; font-weight: 600; box-shadow: var(--shadow); min-height: 46px; }
 .ec-tabs { margin-bottom: 14px; }
+/* modo só voz: sem atalhos, chat e barra de texto; orbe em tela cheia, status e microfone grande embaixo */
+body.orb3d.in-bela #sugg, body.orb3d.in-bela #chat, body.orb3d.in-bela .askbar, body.orb3d.in-bela #v-bela .note, body.orb3d.in-bela .orb-wrap { display: none !important; }
+body.orb3d.in-bela #eloOrbGl { bottom: 0 !important; height: 100% !important; -webkit-mask-image: none !important; mask-image: none !important; }
+#screen > .orb-label { white-space: nowrap; }
+#screen > .orb-label, #screen > #belaMic { display: none; position: fixed; left: 50%; transform: translateX(-50%); z-index: 7; }
+@media (min-width: 600px) and (min-height: 640px) { #screen > .orb-label, #screen > #belaMic { position: absolute; } }
+body.in-bela #screen > .orb-label { display: inline-flex; bottom: calc(118px + env(safe-area-inset-bottom, 0px)); }
+body.in-bela #screen > #belaMic { display: grid; bottom: calc(34px + env(safe-area-inset-bottom, 0px)); width: 68px; height: 68px; box-shadow: 0 8px 28px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.16); }
+#screen > #belaMic .ico { width: 30px; height: 30px; }
+#screen > #belaMic.on { box-shadow: 0 0 0 6px rgba(22,163,74,.28), 0 8px 28px rgba(0,0,0,.55); animation: eloMicPulse 1.8s ease-in-out infinite; }
+@keyframes eloMicPulse { 50% { box-shadow: 0 0 0 12px rgba(22,163,74,.10), 0 8px 28px rgba(0,0,0,.55); } }
+#eloCards { position: fixed; left: 0; right: 0; bottom: calc(112px + env(safe-area-inset-bottom, 0px)); z-index: 6; display: none; justify-content: center; align-items: flex-end; padding: 0 12px; pointer-events: none; max-height: calc(58vh - 112px); overflow: visible; }
+body.eloCard #eloOrbGl { transform: translateY(-17%); }
+body.eloCard #screen > .orb-label { opacity: 0; pointer-events: none; }
+#eloOrbGl { transition: transform .5s cubic-bezier(.2,.8,.2,1); } #screen > .orb-label { transition: opacity .3s; }
+@media (min-width: 600px) and (min-height: 640px) { #eloCards { position: absolute; max-height: calc(58% - 112px); overflow: visible; } }
+body.in-bela #eloCards { display: flex; }
+#eloCards .hud-weather-card { pointer-events: auto; width: 100%; max-width: 460px; }
+#eloCards .hud-weather-time-indicator:nth-of-type(n+3) { display: none; }
+#eloCards .hud-weather-icon-stage { transform: scale(.8); margin-bottom: 0 !important; }
+.elo-info .elo-big { font-size: clamp(22px, 7.2vw, 34px) !important; line-height: 1.05; white-space: nowrap; }
+.elo-info .hud-temp-feels, .elo-info .hud-weather-location-tag { color: rgba(255,255,255,.82) !important; }
+.elo-info .elo-rows { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+.elo-info .weather-metric-label { overflow-wrap: anywhere; }
+.elo-leitura { margin: 10px 0 0; font-size: 13px; line-height: 1.4; color: rgba(255,255,255,.8); }
 #eloOrbGl { display: none; position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; background: #050508; }
 @media (min-width: 600px) and (min-height: 640px) { #eloOrbGl { position: absolute; } }
 body.orb3d.in-bela #eloOrbGl { display: block; bottom: auto; height: min(58vh, 460px); -webkit-mask-image: linear-gradient(#000 74%, transparent); mask-image: linear-gradient(#000 74%, transparent); }
@@ -1097,6 +1122,7 @@ html:root[data-theme="dark"]:not(.zz) .nav-in { box-shadow: 0 -12px 34px rgba(0,
 <div class="stage"><div class="phone"><div class="island" aria-hidden="true"></div><div class="screen" id="screen">
 <div class="hud-bg" aria-hidden="true"></div>
 <canvas id="eloOrbGl" aria-hidden="true"></canvas>
+<div id="eloCards" aria-live="polite"></div>
 <div class="statusbar light" id="statusbar" aria-hidden="true"><span>9:41</span><span class="sb-r"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 17 12"><path d="M8.500 2.200c2.300 0 4.400.9 6 2.400l1.100-1.200A10.600 10.600 0 0 0 8.500.5C5.700.5 3.200 1.600 1.400 3.400l1.100 1.200a8.800 8.800 0 0 1 6-2.400zm0 3.600c1.300 0 2.500.5 3.400 1.300l1.100-1.200a7.100 7.100 0 0 0-9 0l1.100 1.200c.9-.8 2.100-1.300 3.400-1.300zm0 3.500c-.6 0-1.100.2-1.500.6L8.500 12l1.500-2.100c-.4-.4-.9-.6-1.500-.6z"/></svg><svg viewBox="0 0 27 13" style="height:12px"><rect x=".5" y=".5" width="23" height="12" rx="3.800" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="20" height="9" rx="2.500"/><path d="M25 4.500v4c.8-.3 1.500-1.100 1.500-2s-.7-1.700-1.500-2z" opacity=".5"/></svg></span></div>
 <div class="scroller" id="scroller">
 <section id="gate" aria-label="Acesso ao sistema">
@@ -2057,15 +2083,22 @@ document.addEventListener('visibilitychange', function () { if (document.hidden)
 
 /* ---------- Bela ---------- */
 function norm(t) { return t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+var ELO_MESES = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+function mesDaPergunta(n) {
+  for (var i = 0; i < 12; i++) if (n.indexOf(ELO_MESES[i]) > -1) return i + 1;
+  if (/mes passado|mes anterior/.test(n)) return Math.max(1, CUR_M - 1);
+  return 0;
+}
 function belaAnswer(q) {
-  var n = norm(q), NN = function (d) { var m = n.match(/(\d+)/); return m ? Math.max(1, Math.min(12, +m[1])) : d; }, at = ativas(), mOct = resPeriodo(mesPref(CUR_M)), recM = previsto(mOct), dM = despMes(CUR_M), lucM = recebido(mOct) - dM;
-  var MN = MFULL[CUR_M - 1].toLowerCase(), PM = CUR_M > 1 ? MFULL[CUR_M - 2] : '';
+  var MM = mesDaPergunta(norm(q)) || CUR_M;
+  var n = norm(q), NN = function (d) { var m = n.match(/(\d+)/); return m ? Math.max(1, Math.min(12, +m[1])) : d; }, at = ativas(), mOct = resPeriodo(mesPref(MM)), recM = previsto(mOct), dM = despMes(MM), lucM = recebido(mOct) - dM;
+  var MN = MFULL[MM - 1].toLowerCase(), PM = MM > 1 ? MFULL[MM - 2] : '';
   var sorted = function (arr, f, desc) { return arr.slice().sort(function (a, b) { return desc ? f(b) - f(a) : f(a) - f(b); }); };
-  var R = []; for (var i = 1; i <= CUR_M; i++) R.push(recMes(i));
+  var R = []; for (var i = 1; i <= MM; i++) R.push(recMes(i));
   var none = function (t, msg) { return { t: t, big: null, rows: [], say: msg }; };
   var rv = function (r) { return [r.nome + ' · ' + dia(r), brl0.format(r.total)]; };
-  var catsM = Object.keys(CAT).map(function (k) { return [CAT[k].label, sum(despPeriodo(mesPref(CUR_M)).filter(function (d) { return d.cat === k; }).map(function (d) { return d.valor; }))]; }).sort(function (a, b) { return b[1] - a[1]; });
-  var rIdx = CUR_M - 1;
+  var catsM = Object.keys(CAT).map(function (k) { return [CAT[k].label, sum(despPeriodo(mesPref(MM)).filter(function (d) { return d.cat === k; }).map(function (d) { return d.valor; }))]; }).sort(function (a, b) { return b[1] - a[1]; });
+  var rIdx = MM - 1;
   if (/resumo|geral/.test(n)) return { t: 'Resumo de ' + MN, big: { v: lucM, f: 'sg' }, rows: [['Receita prevista', brl0.format(recM)], ['Despesas', brl0.format(dM)], ['Reservas no mês', String(mOct.length)], ['Pagamentos pendentes', String(mOct.filter(function (r) { return r.pagamento === 'pendente'; }).length)]], say: 'Em ' + MN + ' a receita prevista é ' + brl0.format(recM) + ', com ' + brl0.format(dM) + ' de despesas. O lucro até agora é ' + brl0.format(lucM) + '.' };
   if (/lucr|prejuiz/.test(n) && !/lucro total|lucro.*historic/.test(n)) return { t: 'Lucro de ' + MN, big: { v: lucM, f: 'sg' }, rows: [['Já recebido', brl0.format(recebido(mOct))], ['Despesas', brl0.format(dM)], ['Projetado', brl0.format(recM - dM)]], say: lucM >= 0 ? 'Você está no lucro: ' + brl0.format(lucM) + ' até agora, e ' + brl0.format(recM - dM) + ' se tudo for pago.' : 'Atenção, está no prejuízo de ' + brl0.format(-lucM) + ' até agora.' };
   if (/cancel/.test(n)) { var c = RES.filter(function (x) { return x.status === 'cancelada'; }); if (!c.length) return none('Reservas canceladas', 'Nenhuma reserva cancelada.'); return { t: 'Reservas canceladas', big: { v: c.length, f: 'int' }, rows: c.slice(0, 6).map(rv), say: c.length === 1 ? 'Há 1 reserva cancelada: ' + c[0].nome + '.' : 'Há ' + c.length + ' reservas canceladas. A mais recente é de ' + c[0].nome + '.' }; }
@@ -2077,8 +2110,8 @@ function belaAnswer(q) {
   if (/ticket/.test(n)) { var tk = mOct.length ? recM / mOct.length : 0; return { t: 'Ticket médio de ' + MN, big: { v: tk, f: 'brl' }, rows: [['Receita prevista', brl0.format(recM)], ['Reservas ativas', String(mOct.length)]], say: mOct.length ? 'O ticket médio de ' + MN + ' é ' + brl.format(tk) + '.' : 'Ainda não há reservas em ' + MN + '.' }; }
   if (/melhor mes/.test(n)) { if (!sum(R)) return none('Melhor mês', 'Ainda não há faturamento no ano.'); var bi = R.indexOf(Math.max.apply(null, R)); return { t: 'Melhor mês', big: { v: R[bi], f: 'brl0' }, rows: [['Mês', MFULL[bi]], [MFULL[rIdx], brl0.format(R[rIdx])]], say: 'Seu melhor mês até agora foi ' + MFULL[bi] + ', com ' + brl0.format(R[bi]) + '.' }; }
   if (/top|cliente/.test(n)) { var by = {}; at.forEach(function (r) { by[r.nome] = (by[r.nome] || 0) + r.total; }); var tc = Object.keys(by).sort(function (a, b) { return by[b] - by[a]; }).slice(0, 3); if (!tc.length) return none('Top clientes do ano', 'Ainda não há clientes.'); return { t: 'Top clientes do ano', big: { v: by[tc[0]], f: 'brl0' }, rows: tc.map(function (x) { return [x, brl0.format(by[x])]; }), say: 'Seu maior cliente é ' + tc[0] + ', com ' + brl0.format(by[tc[0]]) + ' no ano.' }; }
-  if (/projec/.test(n)) { var pj = sum(R) / R.length * 12; return { t: 'Projeção anual', big: { v: pj, f: 'brl0' }, rows: [['Média mensal', brl0.format(sum(R) / R.length)], ['Base', CUR_M === 1 ? 'janeiro' : 'janeiro a ' + MN]], say: 'Mantendo a média atual, a projeção anual é de ' + brl0.format(pj) + '.' }; }
-  if (/evolu/.test(n)) { var st0 = Math.max(0, CUR_M - 6), ev = R.slice(st0); return { t: 'Evolução mensal', big: { v: R[rIdx], f: 'brl0' }, rows: ev.map(function (v, k) { return [MFULL[st0 + k], brl0.format(v)]; }), say: ev.length > 1 ? 'A receita foi de ' + brl0.format(ev[0]) + ' em ' + MFULL[st0].toLowerCase() + ' para ' + brl0.format(R[rIdx]) + ' em ' + MN + '.' : 'Em ' + MN + ' a receita é de ' + brl0.format(R[rIdx]) + '.' }; }
+  if (/projec/.test(n)) { var pj = sum(R) / R.length * 12; return { t: 'Projeção anual', big: { v: pj, f: 'brl0' }, rows: [['Média mensal', brl0.format(sum(R) / R.length)], ['Base', MM === 1 ? 'janeiro' : 'janeiro a ' + MN]], say: 'Mantendo a média atual, a projeção anual é de ' + brl0.format(pj) + '.' }; }
+  if (/evolu/.test(n)) { var st0 = Math.max(0, MM - 6), ev = R.slice(st0); return { t: 'Evolução mensal', big: { v: R[rIdx], f: 'brl0' }, rows: ev.map(function (v, k) { return [MFULL[st0 + k], brl0.format(v)]; }), say: ev.length > 1 ? 'A receita foi de ' + brl0.format(ev[0]) + ' em ' + MFULL[st0].toLowerCase() + ' para ' + brl0.format(R[rIdx]) + ' em ' + MN + '.' : 'Em ' + MN + ' a receita é de ' + brl0.format(R[rIdx]) + '.' }; }
   if (/despesa|gasto/.test(n)) {
     if (/maior|mais/.test(n)) { var t3 = catsM.slice(0, NN(3)); return { t: NN(3) + ' maiores despesas', big: { v: t3[0][1], f: 'brl' }, rows: t3.map(function (x) { return [x[0], brl.format(x[1])]; }), say: 'A maior despesa é ' + t3[0][0] + ', com ' + brl.format(t3[0][1]) + '.' }; }
     if (/menor|menos/.test(n)) { var l3 = catsM.slice(-NN(3)).reverse(); return { t: NN(3) + ' menores despesas', big: { v: l3[0][1], f: 'brl' }, rows: l3.map(function (x) { return [x[0], brl.format(x[1])]; }), say: 'A menor despesa é ' + l3[0][0] + ', com ' + brl.format(l3[0][1]) + '.' }; }
@@ -2092,9 +2125,9 @@ function belaAnswer(q) {
     return { t: 'Reservas de ' + MN, big: { v: mOct.length, f: 'int' }, rows: RES.slice(0, 4).map(function (x) { return [x.nome, x.status]; }), say: 'Você tem ' + mOct.length + ' reservas ativas em ' + MN + '.' };
   }
   if (/fatur|receita|quanto/.test(n)) {
-    if (/total|historic|ano|tudo/.test(n)) { var st5 = Math.max(0, CUR_M - 5); return { t: 'Faturamento de ' + ANO, big: { v: sum(R), f: 'brl0' }, rows: R.slice(st5).map(function (v, k) { return [MFULL[st5 + k], brl0.format(v)]; }), say: (CUR_M === 1 ? 'Em janeiro' : 'De janeiro a ' + MN) + ' você faturou ' + brl0.format(sum(R)) + '.' }; }
-    var Rp = CUR_M > 1 ? R[CUR_M - 2] : 0;
-    return { t: 'Faturamento de ' + MN, big: { v: recM, f: 'brl' }, rows: CUR_M > 1 ? [[PM, brl0.format(Rp)], ['Diferença', (recM >= Rp ? '+' : '−') + brl0.format(Math.abs(recM - Rp))], ['Reservas ativas', String(mOct.length)]] : [['Reservas ativas', String(mOct.length)]], say: CUR_M > 1 ? 'Em ' + MN + ' você faturou ' + brl.format(recM) + ', ' + brl0.format(Math.abs(recM - Rp)) + (recM >= Rp ? ' a mais' : ' a menos') + ' que em ' + PM.toLowerCase() + '.' : 'Em janeiro você faturou ' + brl.format(recM) + '.' };
+    if (/total|historic|ano|tudo/.test(n)) { var st5 = Math.max(0, MM - 5); return { t: 'Faturamento de ' + ANO, big: { v: sum(R), f: 'brl0' }, rows: R.slice(st5).map(function (v, k) { return [MFULL[st5 + k], brl0.format(v)]; }), say: (MM === 1 ? 'Em janeiro' : 'De janeiro a ' + MN) + ' você faturou ' + brl0.format(sum(R)) + '.' }; }
+    var Rp = MM > 1 ? R[MM - 2] : 0;
+    return { t: 'Faturamento de ' + MN, big: { v: recM, f: 'brl' }, rows: MM > 1 ? [[PM, brl0.format(Rp)], ['Diferença', (recM >= Rp ? '+' : '−') + brl0.format(Math.abs(recM - Rp))], ['Reservas ativas', String(mOct.length)]] : [['Reservas ativas', String(mOct.length)]], say: MM > 1 ? 'Em ' + MN + ' você faturou ' + brl.format(recM) + ', ' + brl0.format(Math.abs(recM - Rp)) + (recM >= Rp ? ' a mais' : ' a menos') + ' que em ' + PM.toLowerCase() + '.' : 'Em janeiro você faturou ' + brl.format(recM) + '.' };
   }
   return { t: 'Não entendi essa', big: null, rows: [['Tente', 'faturamento, lucro, despesas, próximas reservas ou pagamentos pendentes']], say: 'Desculpe, não entendi. Pergunte sobre faturamento, lucro, despesas ou reservas.' };
 }
@@ -2119,14 +2152,17 @@ function eloEndTurn() { eloUserEl = eloBotEl = null; }
 var ELO_TOOLS = {
   /* o Elo pergunta -> responde com os mesmos números do painel (belaAnswer) */
   consultar_negocio: function (a) {
-    var r = belaAnswer(String(a.pergunta || '')); eloCard = r;
-    return { titulo: r.t, destaque: r.big ? FMT[r.big.f].format(r.big.v) : null, linhas: r.rows.map(function (x) { return x[0] + ': ' + x[1]; }), resumo: r.say };
+    var r = belaAnswer(String(a.pergunta || ''));
+    EloCards.show(function () { return EloCards.info({ kicker: 'RELATÓRIO • RECANTO BELA VISTA', tag: MFULL[CUR_M - 1] + ' ' + ANO, titulo: r.t, destaque: r.big ? FMT[r.big.f].format(r.big.v) : '', itens: r.rows, leitura: r.big ? '' : r.say }); });
+    return { titulo: r.t, destaque: r.big ? FMT[r.big.f].format(r.big.v) : null, linhas: r.rows.map(function (x) { return x[0] + ': ' + x[1]; }), resumo: r.say, aviso: 'O card com os dados já está na tela. Fale só o resumo, sem ler linha por linha.' };
   },
   verificar_disponibilidade: function (a) {
     var d = String(a.data || '');
     if (!validDate(d)) return { erro: 'Data inválida. Use AAAA-MM-DD.' };
-    var ocup = ativas().filter(function (r) { return r.datas.indexOf(d) > -1; });
-    return { data: fmtDate(d), livre: !ocup.length, passada: d < HOJE, reservas: ocup.map(function (r) { return { cliente: r.nome, tipo: r.tipo, status: r.status }; }) };
+    var ocup = ativas().filter(function (r) { return r.datas.indexOf(d) > -1; }), livre = !ocup.length, passada = d < HOJE;
+    var dt = new Date(d + 'T00:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+    EloCards.show(function () { return EloCards.info({ kicker: 'DISPONIBILIDADE', tag: fmtDate(d), titulo: dt.charAt(0).toUpperCase() + dt.slice(1), destaque: passada ? 'Data passada' : livre ? 'Livre' : 'Reservada', itens: ocup.map(function (r) { return [r.nome || 'Reserva', r.tipo || r.status]; }) }); }, 15000);
+    return { data: fmtDate(d), livre: livre, passada: passada, reservas: ocup.map(function (r) { return { cliente: r.nome, tipo: r.tipo, status: r.status }; }), aviso: 'O card já está na tela.' };
   },
   listar_reservas: function (a) {
     var nm = norm(String(a.nome || '')), st = norm(String(a.status || '')), de = validDate(a.de) ? a.de : '', ate = validDate(a.ate) ? a.ate : '';
@@ -2135,17 +2171,120 @@ var ELO_TOOLS = {
       if (nm && norm(r.nome || '').indexOf(nm) < 0) return false;
       return (!de && !ate) || r.datas.some(function (d) { return (!de || d >= de) && (!ate || d <= ate); });
     }).sort(function (x, y) { return primeira(x) < primeira(y) ? -1 : 1; });
-    return { total: l.length, reservas: l.slice(0, 15).map(function (r) { return { codigo: r.id, cliente: r.nome, data: fmtDate(primeira(r)), tipo: r.tipo, total: r.total, sinal: r.sinal, status: r.status, pagamento: r.pagamento }; }) };
+    EloCards.show(function () { return EloCards.info({ kicker: 'RESERVAS', tag: l.length + (l.length === 1 ? ' reserva' : ' reservas'), titulo: nm ? 'Reservas de “' + a.nome + '”' : 'Reservas encontradas', destaque: '', itens: l.slice(0, 10).map(function (r) { return [fmtDate(primeira(r)) + ' · ' + (r.nome || r.tipo), brl0.format(r.total || 0)]; }), leitura: l.length > 10 ? 'Mostrando 10 de ' + l.length + '.' : (l.length ? '' : 'Nenhuma reserva encontrada.') }); });
+    return { total: l.length, reservas: l.slice(0, 15).map(function (r) { return { codigo: r.id, cliente: r.nome, data: fmtDate(primeira(r)), tipo: r.tipo, total: r.total, sinal: r.sinal, status: r.status, pagamento: r.pagamento }; }), aviso: 'O card já está na tela. Fale só o resumo.' };
+  },
+  mostrar_na_tela: function (a) {
+    var itens = (Array.isArray(a.itens) ? a.itens : []).slice(0, 10).map(function (x) { return [x && x.rotulo, x && x.valor]; });
+    EloCards.show(function () { return EloCards.info({ kicker: String(a.categoria || 'INFORMAÇÃO').toUpperCase(), tag: a.tag, titulo: a.titulo || 'Informação', destaque: a.destaque, legenda: a.legenda, itens: itens, leitura: a.leitura }); });
+    return { ok: true, aviso: 'Card exibido. Não repita o conteúdo em voz; faça só um comentário curto.' };
+  },
+  fechar_cards: function () { EloCards.close(); return { ok: true }; },
+  resumo_mes: function (a) {
+    var m = Math.max(1, Math.min(12, +a.mes || CUR_M)), l = resPeriodo(mesPref(m)), prev = previsto(l), rec = recebido(l), desp = despMes(m), aRec = Math.max(0, prev - rec), luc = rec - desp, proj = prev - desp, nome = MFULL[m - 1];
+    EloCards.show(function () { return EloCards.info({ kicker: 'RESUMO • ' + nome.toUpperCase() + ' ' + ANO, tag: l.length + (l.length === 1 ? ' reserva' : ' reservas'), titulo: 'Lucro de ' + nome.toLowerCase(), destaque: brl.format(luc), legenda: 'já recebido − despesas', itens: [['Receita prevista', brl0.format(prev)], ['Já recebido', brl0.format(rec)], ['A receber', brl0.format(aRec)], ['Despesas', brl0.format(desp)], ['Lucro projetado', brl0.format(proj)]] }); });
+    return { mes: nome, ano: ANO, reservas: l.length, receita_prevista: prev, recebido: rec, a_receber: aRec, despesas: desp, lucro_atual: luc, lucro_projetado: proj, aviso: 'O card já está na tela. Fale só o resumo.' };
+  },
+  listar_despesas: function (a) {
+    var cat = norm(String(a.categoria || '')), m = +a.mes || 0;
+    var l = DESP.filter(function (d) { return d.data.indexOf(ANO) === 0 && (!m || d.data.indexOf(mesPref(m)) === 0) && (!cat || (CAT[d.cat] && norm(CAT[d.cat].label).indexOf(cat) > -1) || d.cat === cat); }).sort(function (x, y) { return x.data < y.data ? 1 : -1; });
+    var tot = sum(l.map(function (d) { return d.valor; }));
+    EloCards.show(function () { return EloCards.info({ kicker: 'DESPESAS', tag: m ? MFULL[m - 1] + ' ' + ANO : String(ANO), titulo: a.categoria ? 'Despesas • ' + a.categoria : 'Despesas', destaque: brl.format(tot), legenda: l.length + (l.length === 1 ? ' lançamento' : ' lançamentos'), itens: l.slice(0, 10).map(function (d) { return [fmtDate(d.data) + ' · ' + (d.desc || (CAT[d.cat] || {}).label), brl.format(d.valor)]; }), leitura: l.length > 10 ? 'Mostrando 10 de ' + l.length + '.' : '' }); });
+    var porCat = {}; l.forEach(function (d) { var k = (CAT[d.cat] || {}).label || d.cat; porCat[k] = (porCat[k] || 0) + d.valor; });
+    return { total: tot, quantidade: l.length, por_categoria: porCat, despesas: l.slice(0, 15).map(function (d) { return { data: fmtDate(d.data), categoria: (CAT[d.cat] || {}).label, descricao: d.desc, valor: d.valor }; }), aviso: 'O card já está na tela. Fale só o resumo.' };
+  },
+  /* ---- Início ---- */
+  proximos_eventos: function (a) {
+    var dias = Math.max(1, Math.min(365, +a.dias || 60)), fim = addDays(HOJE, dias);
+    var l = ativas().filter(function (r) { var d = primeira(r); return d >= HOJE && d <= fim; }).sort(function (x, y) { return primeira(x) < primeira(y) ? -1 : 1; });
+    EloCards.show(function () { return EloCards.info({ kicker: 'PRÓXIMOS EVENTOS', tag: 'próximos ' + dias + ' dias', titulo: l.length + (l.length === 1 ? ' evento' : ' eventos'), destaque: '', itens: l.slice(0, 10).map(function (r) { return [fmtDate(primeira(r)) + ' · ' + (r.nome || r.tipo), (r.pagamento === 'pago' ? 'pago' : 'saldo ' + brl0.format(Math.max(0, r.total - r.sinal)))]; }), leitura: l.length > 10 ? 'Mostrando 10 de ' + l.length + '.' : (l.length ? '' : 'Nenhum evento neste período.') }); });
+    return { total: l.length, eventos: l.slice(0, 15).map(function (r) { return { codigo: r.id, cliente: r.nome, data: fmtDate(primeira(r)), dias_faltando: dayDiff(HOJE, primeira(r)), tipo: r.tipo, total: r.total, sinal: r.sinal, pagamento: r.pagamento }; }), aviso: 'O card já está na tela. Fale só o resumo.' };
+  },
+  pagamentos_pendentes: function () {
+    var l = ativas().filter(function (r) { return r.pagamento === 'pendente'; }).sort(function (x, y) { return primeira(x) < primeira(y) ? -1 : 1; }), tot = aReceber(l);
+    EloCards.show(function () { return EloCards.info({ kicker: 'A RECEBER', tag: l.length + (l.length === 1 ? ' cliente' : ' clientes'), titulo: 'Pagamentos pendentes', destaque: brl.format(tot), legenda: 'saldo total a receber', itens: l.slice(0, 10).map(function (r) { return [(r.nome || r.id) + ' · ' + fmtDate(primeira(r)), brl0.format(Math.max(0, r.total - r.sinal))]; }), leitura: l.length > 10 ? 'Mostrando 10 de ' + l.length + '.' : '' }); });
+    return { total_a_receber: tot, quantidade: l.length, clientes: l.slice(0, 15).map(function (r) { return { codigo: r.id, cliente: r.nome, data_evento: fmtDate(primeira(r)), saldo: Math.max(0, r.total - r.sinal), total: r.total }; }), aviso: 'O card já está na tela. Fale só o resumo.' };
+  },
+  /* ---- Reservas ---- */
+  detalhe_reserva: function (a) {
+    var q = norm(String(a.codigo || a.nome || '')), r = RES.filter(function (x) { return norm(x.id) === q || norm(x.id).replace('vf-', '') === q.replace(/^vf-?/, '') || (q.length > 2 && norm(x.nome || '').indexOf(q) > -1); })[0];
+    if (!r) return { erro: 'Não encontrei essa reserva.' };
+    var saldo = Math.max(0, r.total - r.sinal), pags = (r.pags || []).map(function (p) { return fmtDate(p.data) + ' · ' + brl.format(p.valor); });
+    EloCards.show(function () { return EloCards.info({ kicker: 'RESERVA ' + r.id, tag: r.status, titulo: (r.nome || '') + ' · ' + (r.tipo || ''), destaque: brl.format(r.total), legenda: r.pagamento === 'pago' ? 'pago integralmente' : 'saldo ' + brl.format(saldo), itens: [['Data' + (r.datas.length > 1 ? 's' : ''), r.datas.map(fmtDate).join(', ')], ['Horário', (r.hini || '—') + ' às ' + (r.hfim || '—')], ['Sinal/pago', brl.format(r.sinal)], ['Telefone', r.tel || '—']].concat(pags.slice(0, 4).map(function (p) { return ['Pagamento', p]; })), leitura: r.obs || '' }); });
+    return { codigo: r.id, cliente: r.nome, tipo: r.tipo, status: r.status, pagamento: r.pagamento, datas: r.datas.map(fmtDate), horario: (r.hini || '') + ' às ' + (r.hfim || ''), total: r.total, sinal: r.sinal, saldo: saldo, pagamentos: pags, telefone: r.tel, email: r.email, observacao: r.obs || '', aviso: 'O card já está na tela. Fale só o resumo.' };
+  },
+  /* ---- Financeiro ---- */
+  resumo_ano: function () {
+    var meses = [], tp = 0, tr = 0, td = 0;
+    for (var m = 1; m <= 12; m++) { var l = resPeriodo(mesPref(m)), prev = previsto(l), rec = recebido(l), d = despMes(m); tp += prev; tr += rec; td += d; if (prev || d) meses.push({ mes: MFULL[m - 1], reservas: l.length, receita_prevista: prev, recebido: rec, despesas: d, lucro: rec - d }); }
+    var luc = tr - td, margem = tp ? Math.round((tp - td) / tp * 100) : 0;
+    EloCards.show(function () { return EloCards.info({ kicker: 'FINANCEIRO • ' + ANO, tag: 'margem ' + margem + '%', titulo: 'Resultado do ano', destaque: brl0.format(luc), legenda: 'recebido − despesas', itens: meses.slice(-8).map(function (x) { return [x.mes, brl0.format(x.lucro)]; }), leitura: 'Receita prevista ' + brl0.format(tp) + ' · recebido ' + brl0.format(tr) + ' · despesas ' + brl0.format(td) + '.' }); });
+    return { ano: ANO, receita_prevista: tp, recebido: tr, despesas: td, lucro_atual: luc, lucro_projetado: tp - td, margem_projetada_pct: margem, meta_recebido_do_previsto: brl0.format(tr) + ' de ' + brl0.format(tp), meses: meses, aviso: 'O card já está na tela. Fale só o resumo.' };
+  },
+  /* ---- Relatórios ---- */
+  relatorio_periodo: function (a) {
+    var per = norm(String(a.periodo || 'mensal')), hj = new Date(HOJE + 'T00:00:00'), at = ativas(), list, nome;
+    if (/sem/.test(per)) { var ini = addDays(HOJE, -hj.getDay()), fim = addDays(ini, 6); list = at.filter(function (r) { var d = primeira(r); return d >= ini && d <= fim; }); nome = 'Esta semana'; }
+    else if (/ano|anual/.test(per)) { list = resPeriodo(ANO); nome = 'Este ano'; }
+    else { list = resPeriodo(mesPref(CUR_M)); nome = 'Este mês'; }
+    list = list.slice().sort(function (x, y) { return primeira(x) < primeira(y) ? -1 : 1; });
+    var tot = previsto(list), rec = recebido(list), tk = list.length ? Math.round(tot / list.length) : 0;
+    EloCards.show(function () { return EloCards.info({ kicker: 'RELATÓRIO • ' + nome.toUpperCase(), tag: list.length + (list.length === 1 ? ' evento' : ' eventos'), titulo: 'Receita do período', destaque: brl0.format(tot), legenda: 'recebido ' + brl0.format(rec) + ' · ticket médio ' + brl0.format(tk), itens: list.slice(0, 8).map(function (r) { return [fmtDate(primeira(r)) + ' · ' + (r.nome || r.tipo), brl0.format(r.total)]; }), leitura: list.length > 8 ? 'Mostrando 8 de ' + list.length + '.' : '' }); });
+    return { periodo: nome, eventos: list.length, receita_prevista: tot, receita_recebida: rec, ticket_medio: tk, lista: list.slice(0, 15).map(function (r) { return { cliente: r.nome, data: fmtDate(primeira(r)), tipo: r.tipo, total: r.total, pagamento: r.pagamento }; }), aviso: 'O card já está na tela. Fale só o resumo.' };
+  },
+  /* ---- Checklist ---- */
+  ver_checklist: function () {
+    var d = CHECK.filter(function (t) { return t.on; }).length, n = CHECK.length, p = n ? Math.round(d / n * 100) : 0;
+    EloCards.show(function () { return EloCards.info({ kicker: 'CHECKLIST', tag: d + ' de ' + n, titulo: 'Tarefas operacionais', destaque: p + '%', legenda: 'concluídas', itens: CHECK.slice(0, 10).map(function (t) { return [t.txt, t.on ? 'feita' : 'pendente']; }) }); });
+    return { concluidas: d, total: n, progresso_pct: p, tarefas: CHECK.map(function (t) { return { tarefa: t.txt, feita: !!t.on }; }), aviso: 'O card já está na tela. Fale só o resumo.' };
+  },
+  /* ---- WhatsApp ---- */
+  ver_whatsapp: function () {
+    var lem = lembretesPend(), log = WALOG.slice(0, 8);
+    EloCards.show(function () { return EloCards.info({ kicker: 'WHATSAPP', tag: lem.length + ' para retorno', titulo: 'Retorno de clientes (30 dias)', destaque: String(lem.length), legenda: lem.length === 1 ? 'cliente sem nova reserva há mais de 1 mês' : 'clientes sem nova reserva há mais de 1 mês', itens: lem.slice(0, 6).map(function (x) { return [x.nome, x.dias + ' dias']; }).concat(log.slice(0, 4).map(function (x) { return ['Enviado: ' + x.who, x.seg]; })) }); });
+    return { clientes_para_retorno: lem.slice(0, 15).map(function (x) { return { cliente: x.nome, ultima_reserva: fmtDate(x.ultima), dias: x.dias }; }), ultimas_mensagens: log.map(function (x) { return { quando: x.ts, cliente: x.who, tipo: x.seg }; }), aviso: 'O card já está na tela. Fale só o resumo.' };
+  },
+  /* ---- Administração (só com permissão; nunca expõe senha) ---- */
+  ver_usuarios: function () {
+    if (!can('usuarios')) return { erro: 'Você não tem permissão para ver os usuários.' };
+    EloCards.show(function () { return EloCards.info({ kicker: 'ADMINISTRAÇÃO', tag: USERS.length + ' usuários', titulo: 'Usuários e acessos', destaque: '', itens: USERS.slice(0, 10).map(function (u) { return [u.email, u.tipo + ' · ' + u.status]; }) }); });
+    return { usuarios: USERS.map(function (u) { return { email: u.email, tipo: u.tipo, status: u.status, modulos: u.perms ? u.perms.length : 'todos', criado: u.criado }; }), aviso: 'O card já está na tela. Fale só o resumo.' };
+  },
+  ver_logs: function (a) {
+    if (!can('logs')) return { erro: 'Você não tem permissão para ver os logs.' };
+    var n = Math.max(1, Math.min(15, +a.limite || 8)), l = LOGS.slice(0, n);
+    EloCards.show(function () { return EloCards.info({ kicker: 'SEGURANÇA', tag: 'últimos ' + l.length, titulo: 'Logs de acesso', destaque: '', itens: l.map(function (x) { return [x.ts.slice(5) + ' · ' + x.email.split('@')[0], x.ev.replace(/_/g, ' ').toLowerCase() + ' · ' + x.loc]; }) }); });
+    return { eventos: l.map(function (x) { return { quando: x.ts, evento: x.ev, usuario: x.email, local: x.loc, dispositivo: x.disp }; }), aviso: 'O card já está na tela. Fale só o resumo.' };
+  },
+  ver_sessoes: function () {
+    if (!can('sessoes') && !can('online')) return { erro: 'Você não tem permissão para ver as sessões.' };
+    var on = SESS.filter(function (x) { return x.ping <= 30 && x.st !== 'offline'; });
+    EloCards.show(function () { return EloCards.info({ kicker: 'SESSÕES', tag: on.length + ' online', titulo: 'Quem está no sistema', destaque: String(on.length), legenda: 'sessões ativas agora', itens: SESS.slice(0, 8).map(function (x) { return [x.u.split('@')[0] + ' · ' + x.disp, x.ping <= 30 ? 'online' : 'inativo há ' + x.ping + ' min']; }) }); });
+    return { online_agora: on.length, sessoes: SESS.map(function (x) { return { usuario: x.u, dispositivo: x.disp, local: x.loc, minutos_sem_atividade: x.ping }; }), aviso: 'O card já está na tela. Fale só o resumo.' };
+  },
+  ver_mapa_acessos: function () {
+    if (!can('mapa')) return { erro: 'Você não tem permissão para ver o mapa de acessos.' };
+    var c = {}; LOGS.forEach(function (x) { c[x.loc] = (c[x.loc] || 0) + 1; }); var l = Object.keys(c).sort(function (x, y) { return c[y] - c[x]; });
+    EloCards.show(function () { return EloCards.info({ kicker: 'MAPA DE ACESSOS', tag: l.length + ' locais', titulo: 'De onde o sistema foi acessado', destaque: '', itens: l.slice(0, 8).map(function (k) { return [k, c[k] + (c[k] === 1 ? ' acesso' : ' acessos')]; }) }); });
+    return { locais: l.map(function (k) { return { local: k, acessos: c[k] }; }), aviso: 'O card já está na tela. Fale só o resumo.' };
+  },
+  abrir_tela: function (a) {
+    var m = { inicio: 'inicio', reservas: 'reservas', calendario: 'agenda', agenda: 'agenda', financeiro: 'financeiro', checklist: 'checklist', whatsapp: 'whatsapp', administracao: 'adm', mais: 'mais' }, id = m[norm(String(a.tela || ''))];
+    if (!id) return { erro: 'Tela desconhecida.' };
+    EloVoice.setKeep && EloVoice.setKeep(false); go(id); return { ok: true, tela: id };
   },
   previsao_tempo: function (a) {
     var d = validDate(a.data) ? a.data : HOJE;
     return eloGeo().then(function (g) {
       if (!g) return { erro: 'A cidade do Recanto ainda não foi configurada. Peça para abrir Configurações do Elo, aba Clima.' };
-      var u = 'https://api.open-meteo.com/v1/forecast?latitude=' + g.lat + '&longitude=' + g.lon + '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum&timezone=America%2FSao_Paulo&forecast_days=16';
+      var u = 'https://api.open-meteo.com/v1/forecast?latitude=' + g.lat + '&longitude=' + g.lon + '&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum&timezone=America%2FSao_Paulo&forecast_days=16';
       return fetch(u).then(function (r) { if (!r.ok) throw new Error('serviço de clima indisponível'); return r.json(); }).then(function (j) {
-        var i = j.daily.time.indexOf(d);
-        if (i < 0) return { erro: 'Só tenho previsão para os próximos 16 dias.' };
-        return { cidade: g.nome, data: fmtDate(d), minima_c: Math.round(j.daily.temperature_2m_min[i]), maxima_c: Math.round(j.daily.temperature_2m_max[i]), chance_chuva_pct: j.daily.precipitation_probability_max[i], chuva_mm: j.daily.precipitation_sum[i] };
+        var i = j.daily.time.indexOf(d); if (i < 0) return { erro: 'Só tenho previsão para os próximos 16 dias.' };
+        var now = new Date(), hh = d === HOJE ? now.getHours() : 15, hk = d + 'T' + String(hh).padStart(2, '0') + ':00', h = j.hourly.time.indexOf(hk); if (h < 0) h = i * 24 + 15;
+        var day = hh >= 6 && hh < 18, w = eloWmo(j.hourly.weather_code[h], day);
+        var data = { location: g.nome, temp_c: j.hourly.temperature_2m[h], feels_like_c: j.hourly.apparent_temperature[h], temp_min: j.daily.temperature_2m_min[i], temp_max: j.daily.temperature_2m_max[i], condition_text: w.text, icon_type: w.icon, is_day: day, humidity: j.hourly.relative_humidity_2m[h], wind_kmh: j.hourly.wind_speed_10m[h], rain_prob: j.daily.precipitation_probability_max[i], rain_mm: j.daily.precipitation_sum[i], source: 'Open-Meteo', updated_at: String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0'), forecast_at: fmtDate(d) + ' às ' + String(hh).padStart(2, '0') + ':00' };
+        EloCards.show(function () { return EloWeather.create(data); }, 15000);
+        return { cidade: g.nome, data: fmtDate(d), condicao: w.text, minima_c: Math.round(data.temp_min), maxima_c: Math.round(data.temp_max), chance_chuva_pct: data.rain_prob, chuva_mm: data.rain_mm, aviso: 'O card do clima já está na tela. Fale só o resumo.' };
       });
     });
   },
@@ -2173,6 +2312,80 @@ var ELO_TOOLS = {
     return { ok: true, aviso: 'Ficha aberta na tela. Falta conferir CPF e endereço e tocar em Salvar reserva.' };
   }
 };
+/* ---------- Sons do Elo (os mesmos efeitos do projeto Elo, na pasta elo-sounds/) ---------- */
+var EloSfx = {
+  pool: { hud: ['hud_load.mp3', 'hud_hint.mp3'], execution: ['exec_affirmation.mp3', 'exec_confirm.mp3', 'exec_click.mp3'] }, last: {}, at: {}, cache: {}, morph: null,
+  on: function () { return !window.EloVoice || EloVoice.getSpeaker(); },
+  audio: function (f) { var a = this.cache[f]; if (!a) { try { a = this.cache[f] = new Audio('elo-sounds/' + f); a.preload = 'auto'; } catch (e) { return null; } } return a; },
+  play: function (cat, vol) {
+    if (!this.on()) return; var now = Date.now(), gap = cat === 'execution' ? 450 : 350; if (now - (this.at[cat] || 0) < gap) return; this.at[cat] = now;
+    var p = this.pool[cat], l = this.last[cat], c = p.filter(function (x) { return x !== l; }); var f = (c.length ? c : p)[Math.floor(Math.random() * (c.length ? c.length : p.length))]; this.last[cat] = f;
+    var a = this.audio(f); if (!a) return; try { a.currentTime = 0; a.volume = Math.max(0.05, Math.min(1, vol || 0.35)); var pr = a.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+  },
+  face: function (on) {
+    if (!this.on()) return; try { if (this.morph) { this.morph.pause(); this.morph.currentTime = 0; } var a = new Audio('elo-sounds/' + (on ? 'morph_face_custom.mp3' : 'morph_reset_custom.mp3')); a.volume = 0.8; this.morph = a; var pr = a.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+  }
+};
+/* ---------- Cards do Elo (mesmo estilo translúcido do card do clima do projeto Elo) ---------- */
+var EloCards = {
+  el: null, timer: null, cur: null,
+  assets: function (cb) {
+    if (!document.getElementById('eloWeatherCss')) { var l = document.createElement('link'); l.id = 'eloWeatherCss'; l.rel = 'stylesheet'; l.href = 'elo-weather.css'; document.head.appendChild(l); }
+    if (window.EloWeather) { cb(); return; }
+    var q = EloCards.waiting = EloCards.waiting || [];
+    q.push(cb); if (q.length > 1) return;
+    var sc = document.createElement('script'); sc.src = 'elo-orb.js';
+    sc.onload = function () { var w = q.splice(0); w.forEach(function (f) { f(); }); };
+    sc.onerror = function () { q.length = 0; };
+    document.head.appendChild(sc);
+  },
+  show: function (build, ms) {
+    var self = this;
+    self.assets(function () {
+      var host = document.getElementById('eloCards'); if (!host) return;
+      self.close(true);
+      var card = build(); if (!card) return;
+      card.addEventListener('click', function () { self.close(); });
+      EloSfx.play('hud', 0.34);
+      /* sem barra de rolagem: se o card for maior que o espaço livre, ele encolhe para caber */
+      requestAnimationFrame(function () { var avail = host.clientHeight || parseFloat(getComputedStyle(host).maxHeight) || 0, h = card.offsetHeight; card.style.transformOrigin = '50% 100%'; card.style.transform = avail && h > avail ? 'scale(' + Math.max(0.55, avail / h).toFixed(3) + ')' : ''; });
+      host.appendChild(card); self.cur = card; document.body.classList.add('eloCard');
+      clearTimeout(self.timer); self.timer = setTimeout(function () { self.close(); }, ms || 15000);
+    });
+  },
+  close: function (now) {
+    var c = this.cur, host = document.getElementById('eloCards'); clearTimeout(this.timer); this.cur = null; if (!(now === 'keep')) document.body.classList.remove('eloCard');
+    if (!c) { if (host) host.innerHTML = ''; return; }
+    if (now) { c.remove(); return; }
+    c.classList.add('is-exiting'); setTimeout(function () { c.remove(); }, 420);
+  },
+  /* card de informação/relatório: reaproveita a moldura e as peças visuais do card do clima */
+  info: function (o) {
+    var e = function (t) { return esc(String(t == null ? '—' : t)); }, rows = (o.itens || []).slice(0, 10);
+    var c = document.createElement('div'); c.className = 'hud-weather-card elo-info';
+    c.innerHTML = '<div class="hud-weather-header"><div class="hud-weather-badge"><span class="hud-weather-badge-dot"></span><span>' + e(o.kicker || 'RECANTO BELA VISTA') + '</span></div>' + (o.tag ? '<span class="hud-weather-location-tag">' + e(o.tag) + '</span>' : '') + '</div>' +
+      '<div class="hud-weather-body"><div class="hud-weather-data-block"><div class="hud-temp-card outdoor">' +
+      '<div class="hud-temp-tag"><span class="hud-temp-dot outdoor-dot"></span><span>' + e(o.titulo) + '</span></div>' +
+      (o.destaque != null && o.destaque !== '' ? '<div class="hud-temp-main-row"><span class="hud-temp-digits elo-big">' + e(o.destaque) + '</span>' + (o.legenda ? '<div class="hud-temp-extra-col"><span class="hud-temp-feels">' + e(o.legenda) + '</span></div>' : '') + '</div>' : '') +
+      (rows.length ? '<div class="hud-weather-metrics-grid elo-rows">' + rows.map(function (r) { return '<div class="weather-metric-item"><span class="weather-metric-label">' + e(r[0]) + '</span><span class="weather-metric-val">' + e(r[1]) + '</span></div>'; }).join('') + '</div>' : '') +
+      (o.leitura ? '<p class="elo-leitura">' + e(o.leitura) + '</p>' : '') +
+      '</div></div></div>';
+    return c;
+  }
+};
+/* códigos de tempo do Open-Meteo -> ícone e texto do card do clima */
+function eloWmo(code, day) {
+  var c = +code, t = 'Céu limpo', i = day ? 'sun' : 'moon';
+  if (c === 1) { t = 'Predominantemente limpo'; i = day ? 'cloudy_day' : 'cloudy_night'; }
+  else if (c === 2) { t = 'Parcialmente nublado'; i = day ? 'cloudy_day' : 'cloudy_night'; }
+  else if (c === 3) { t = 'Nublado'; i = 'cloudy'; }
+  else if (c === 45 || c === 48) { t = 'Neblina'; i = 'fog'; }
+  else if (c >= 51 && c <= 57) { t = 'Garoa'; i = day ? 'rainy_day' : 'rainy_night'; }
+  else if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) { t = c >= 80 ? 'Pancadas de chuva' : 'Chuva'; i = 'rain'; }
+  else if ((c >= 71 && c <= 77) || c === 85 || c === 86) { t = 'Neve'; i = 'snow'; }
+  else if (c >= 95) { t = 'Tempestade'; i = 'storm'; }
+  return { text: t, icon: i };
+}
 /* ---------- Orbe 3D de partículas do Elo (elo-orb.js, carregado só ao abrir a tela) ---------- */
 var Orb3D = {
   o: null, loading: false, failed: false, face: false,
@@ -2196,7 +2409,7 @@ var Orb3D = {
   hide: function () { if (this.o) { try { this.o.destroy(); } catch (e) {} this.o = null; } document.body.classList.remove('orb3d'); },
   state: function (st) { if (!this.o) return; try { this.o.setState(st); this.o.setAnalyser(EloVoice.getAnalyser()); } catch (e) {} },
   persona: function (p) { if (this.o) { try { this.o.setPersona(p); } catch (e) {} } },
-  setFace: function (on) { this.face = !!on; if (this.o) { try { this.o.setFaceMorph(this.face); } catch (e) {} } var b = document.getElementById('eloFace'); if (b) { b.setAttribute('aria-pressed', this.face); b.setAttribute('aria-label', this.face ? 'Voltar para o orbe' : 'Mostrar o rosto'); } }
+  setFace: function (on) { var mudou = !!on !== this.face; this.face = !!on; if (mudou) EloSfx.face(this.face); if (this.o) { try { this.o.setFaceMorph(this.face); } catch (e) {} } var b = document.getElementById('eloFace'); if (b) { b.setAttribute('aria-pressed', this.face); b.setAttribute('aria-label', this.face ? 'Voltar para o orbe' : 'Mostrar o rosto'); } }
 };
 /* ---------- Configurações do Elo/Maya (guardadas neste aparelho) ---------- */
 var ELO_CFG = (function () {
@@ -2291,7 +2504,8 @@ function belaInit() {
     btn.classList.remove('sent'); void btn.offsetWidth; btn.classList.add('sent'); setTimeout(function () { btn.classList.remove('sent'); }, 650);
     ask(i.value); i.value = ''; document.querySelector('.askin').classList.remove('has');
   };
-  var vb = document.getElementById('voiceBtn'), mb = document.getElementById('belaMic');
+  var vb = document.getElementById('voiceBtn'), mb = document.getElementById('belaMic'), scr = document.getElementById('screen');
+  scr.appendChild(mb); scr.appendChild(document.querySelector('#v-bela .orb-label'));
   function setV() { var on = EloVoice.getSpeaker(); vb.innerHTML = ic(on ? 'vol' : 'volx'); vb.setAttribute('aria-pressed', on); vb.setAttribute('aria-label', on ? 'Voz do Elo ligada' : 'Voz do Elo desligada'); }
   vb.onclick = function () { EloVoice.setSpeaker(!EloVoice.getSpeaker()); setV(); toast(EloVoice.getSpeaker() ? 'Voz do Elo ligada.' : 'Voz do Elo desligada.'); };
   var bh = document.getElementById('belaHome'); bh.innerHTML = ic('home'); bh.onclick = function () { go('inicio'); };
@@ -2312,11 +2526,9 @@ function belaInit() {
         else orbState('thinking', txt || 'Pensando…');
         setBusy(s === 'thinking' || s === 'connecting'); micUi();
       },
-      user: function (t) { eloAppend('me', t); },
-      bot: function (t) { eloAppend('bot', t); },
+      toolStart: function () { EloSfx.play('execution', 0.35); },
       endTurn: function (interrupted) { eloEndTurn(); if (!interrupted) eloMaybeSwitch(); },
       usage: eloUsageAdd,
-      tool: function (name) { if (name === 'consultar_negocio' && eloCard) { eloEndTurn(); addMsg(null, eloCard); eloCard = null; } },
       error: function (m) { toast(m); },
       stopped: function () { eloEndTurn(); micUi(); setBusy(false); }
     }
@@ -2391,7 +2603,7 @@ function go(id) {
   VIEWS.forEach(function (n) { document.getElementById('v-' + n).hidden = n !== id; });
   var cur = SUBS.indexOf(id) > -1 ? (backTo || 'mais') : id;
   document.querySelectorAll('#nav button').forEach(function (b) { if (b.dataset.t === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  if (id === 'bela') { OrbFX.start(); Orb3D.show(); } else { OrbFX.stop(); Orb3D.hide(); }
+  if (id === 'bela') { OrbFX.start(); Orb3D.show(); } else { OrbFX.stop(); Orb3D.hide(); EloCards.close(true); }
   document.body.classList.toggle('in-bela', id === 'bela'); if (id !== 'bela' && window.belaMicOff) window.belaMicOff();
   document.getElementById('homeTop').hidden = id !== 'inicio'; document.getElementById('stickTop').hidden = id !== 'inicio';
   if (framed()) document.getElementById('scroller').scrollTop = 0; else window.scrollTo(0, 0);
@@ -2671,7 +2883,7 @@ var themeMode = 'auto';
 function setThemeMode(m) { themeMode = m; if (m === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = m; setThemeIco(); renderMenu(); }
 tb.onclick = function () { setThemeMode(isDark() ? 'light' : 'dark'); };
 
-document.getElementById('nav').innerHTML = TABS.map(function (t) { return t[0] === 'bela' ? '<button class="bela-btn" data-t="bela" aria-label="Bela"><span class="navorb"><canvas id="navOrb"></canvas></span>Bela</button>' : '<button data-t="' + t[0] + '">' + ic(t[2]) + t[1] + '</button>'; }).join('');
+document.getElementById('nav').innerHTML = TABS.map(function (t) { return t[0] === 'bela' ? '<button class="bela-btn" data-t="bela" aria-label="Elo"><span class="navorb"><canvas id="navOrb"></canvas></span>Elo</button>' : '<button data-t="' + t[0] + '">' + ic(t[2]) + t[1] + '</button>'; }).join('');
 function renderAll() { if (!document.getElementById('v-adm').hidden) renderAdm(); renderHome(); renderRes(); renderCal(); renderFin(); renderDesp(); renderRel(); renderMenu(); renderCheck(); renderWa(); stagger(document.getElementById('app')); }
 ['renderFin', 'renderDesp', 'renderRel', 'renderRes'].forEach(function (n) { var f = window[n]; window[n] = function () { f.apply(null, arguments); stagger(document.getElementById('app')); }; });
 
@@ -3938,7 +4150,7 @@ if (LIVE) (function () {
 
   /* ---- reserva: registrar pagamento / reverter / cancelar (grava o campo no doc, depois roda a rotina do app) ---- */
   function liveWrite(promise, btn, er, okFn, what) {
-    var timeout = new Promise(function (_, rej) { setTimeout(function () { rej({ code: 'timeout' }); }, 20000); });
+    var timeout = new Promise(function (_, rej) { setTimeout(function () { rej({ code: 'timeout' }); }, 15000); });
     if (btn) btn.disabled = true; if (er) er.textContent = '';
     Promise.race([promise, timeout]).then(okFn, function (x) {
       if (btn) btn.disabled = false; var c = x && x.code || '';
@@ -4074,7 +4286,7 @@ if (LIVE) (function () {
       if (sinal >= total) upd.pagamento = 'pago';
       if (!fbReady() || !ed._doc) { er.textContent = 'Sem conexão com o servidor. Tente novamente.'; return; }
       btn.disabled = true; er.textContent = '';
-      var to2 = new Promise(function (_, rej) { setTimeout(function () { rej({ code: 'timeout' }); }, 20000); });
+      var to2 = new Promise(function (_, rej) { setTimeout(function () { rej({ code: 'timeout' }); }, 15000); });
       Promise.race([LV.db.collection('reservas').doc(ed._doc).update(upd), to2]).then(function () {
         ed.nome = nome; ed.tel = tel; ed.email = email; ed.tipo = tipo; ed.datas = datas; ed.total = total; ed.sinal = sinal; ed.optin = optin; ed.obs = obs; ed.pags = pags; ed.cpf = cpf; ed.hini = hini; ed.hfim = hfim; if (end.cep) for (var k2 in end) ed[k2] = end[k2]; if (upd.pagamento) ed.pagamento = 'pago';
         closeSheet(true); renderAll(); toast('Reserva atualizada!');
@@ -4092,7 +4304,7 @@ if (LIVE) (function () {
       return LV.db.runTransaction(function (tx) { return tx.get(ref).then(function (s) { if (s.exists) throw { code: 'dup' }; tx.set(ref, dados(codigo)); }); }).then(function () { return codigo; }, function (x) { if (x && x.code === 'dup' && n < start + 30) return tryCreate(n + 1); throw x; });
     }
     btn.disabled = true; er.textContent = '';
-    var timeout = new Promise(function (_, rej) { setTimeout(function () { rej({ code: 'timeout' }); }, 20000); });
+    var timeout = new Promise(function (_, rej) { setTimeout(function () { rej({ code: 'timeout' }); }, 15000); });
     Promise.race([tryCreate(start), timeout]).then(function (codigo) {
       if (!RES.some(function (r) { return r._doc === codigo; })) { var m = mapRes(codigo, dados(codigo)); if (m) RES.push(m); }
       closeSheet(true); renderAll(); toast('Reserva ' + codigo + ' criada!');
@@ -4117,7 +4329,7 @@ if (LIVE) (function () {
     }
     var id = 'D-' + Date.now(), dados = { id: id, data: dt, cat: catSel, desc: desc, valor: val, obs: obs };
     btn.disabled = true; er.textContent = '';
-    var timeout = new Promise(function (_, rej) { setTimeout(function () { rej({ code: 'timeout' }); }, 20000); });
+    var timeout = new Promise(function (_, rej) { setTimeout(function () { rej({ code: 'timeout' }); }, 15000); });
     Promise.race([LV.db.collection('despesas').doc(id).set(dados), timeout]).then(function () {
       if (!DESP.some(function (d) { return d.id === id; })) DESP.push({ id: id, data: dt, cat: catSel, desc: desc, valor: val, obs: obs });
       closeSheet(true); renderAll(); toast('Despesa lançada!');
