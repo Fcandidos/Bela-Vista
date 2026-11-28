@@ -71,7 +71,8 @@ MAX_SESSION_SECONDS = int(os.environ.get("ELO_MAX_SESSION_SECONDS", "900"))
 MAX_SESSIONS_PER_USER = int(os.environ.get("ELO_MAX_SESSIONS_PER_USER", "1"))
 MAX_SESSIONS_TOTAL = int(os.environ.get("ELO_MAX_SESSIONS_TOTAL", "5"))
 TOOL_TIMEOUT = float(os.environ.get("ELO_TOOL_TIMEOUT", "60"))
-MAX_AUDIO_B64 = 64 * 1024  # um chunk de áudio do navegador tem ~2-8 KB; acima disso é abuso
+MAX_AUDIO_B64 = 64 * 1024
+MAX_FRAME_B64 = 400 * 1024  # um quadro 640x480 JPEG tem ~30-80 KB  # um chunk de áudio do navegador tem ~2-8 KB; acima disso é abuso
 
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "voices.json"), encoding="utf-8") as _fh:
     VOICES = {x["id"] for x in json.load(_fh)}  # as 32 vozes do Elo; só estas são aceitas do navegador
@@ -244,8 +245,10 @@ async def pump(ws: WebSocket, session: Any, types: Any) -> None:
     pending: dict[str, asyncio.Future] = {}
     send_lock = asyncio.Lock()
     deadline = time.monotonic() + MAX_SESSION_SECONDS
+    last_frame_at = 0.0
 
     async def browser_to_gemini() -> None:
+        nonlocal last_frame_at
         while True:
             try:
                 msg = json.loads(await ws.receive_text())
@@ -258,6 +261,21 @@ async def pump(ws: WebSocket, session: Any, types: Any) -> None:
                     continue
                 async with send_lock:
                     await session.send_realtime_input(audio=types.Blob(data=base64.b64decode(b64), mime_type="audio/pcm;rate=16000"))
+            elif kind == "camera_frame":
+                # Visão do Elo: um quadro JPEG (~1 por segundo) da câmera da pessoa, enviado como vídeo em tempo real
+                b64 = msg.get("data", "")
+                now = time.monotonic()
+                if not b64 or len(b64) > MAX_FRAME_B64 or now - last_frame_at < 0.45:
+                    continue
+                try:
+                    data = base64.b64decode(b64)
+                except Exception:
+                    continue
+                if not data.startswith(bytes((0xFF, 0xD8))):  # só JPEG
+                    continue
+                last_frame_at = now  # só quadros válidos contam para o limite de ~2 por segundo
+                async with send_lock:
+                    await session.send_realtime_input(video=types.Blob(data=data, mime_type="image/jpeg"))
             elif kind == "audio_end":
                 async with send_lock:
                     await session.send_realtime_input(audio_stream_end=True)

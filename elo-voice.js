@@ -251,6 +251,7 @@
     isReady: function () { return ready; },
     isPlaying: function () { return sources.length > 0; },
     getAnalyser: function () { return analyser; },
+    sendCamera: function (b64) { if (!ready || !ws || ws.readyState !== 1 || ws.bufferedAmount > 512000) return false; ws.send(JSON.stringify({ type: 'camera_frame', data: b64 })); return true; },
     getMicProtected: function () { return micProtected; },
     setMicProtected: function (on) { micProtected = !!on; try { localStorage.setItem('elo_mic_mode', micProtected ? 'protected' : 'open'); } catch (e) {} if (guard) guard.strictSpeechMute = micProtected; },
     sendText: function (t) {

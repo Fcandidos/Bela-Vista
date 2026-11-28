@@ -202,6 +202,15 @@ h2 { font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
 body.orb3d.in-bela #sugg, body.orb3d.in-bela #chat, body.orb3d.in-bela .askbar, body.orb3d.in-bela #v-bela .note, body.orb3d.in-bela .orb-wrap { display: none !important; }
 body.orb3d.in-bela #eloOrbGl { bottom: 0 !important; height: 100% !important; -webkit-mask-image: none !important; mask-image: none !important; }
 #screen > .orb-label { white-space: nowrap; }
+#screen > #camera-button { display: none; position: fixed; left: calc(50% - 96px); bottom: calc(44px + env(safe-area-inset-bottom, 0px)); z-index: 7; width: 48px; height: 48px; }
+#screen > #camera-button svg { width: 24px; height: 24px; }
+body.in-bela #screen > #camera-button { display: flex; }
+#screen > #camera-pip-container { position: fixed; top: 126px; right: 12px; bottom: auto; left: auto; width: 188px; z-index: 8; }
+#camera-pip-container .camera-pip-title { font-size: 8.5px !important; letter-spacing: .3px !important; white-space: nowrap; }
+#camera-pip-container .camera-pip-fps, #camera-pip-container .camera-pip-status-txt { font-size: 8.5px !important; white-space: nowrap; }
+body:not(.in-bela) #camera-pip-container { display: none !important; }
+#camera-pip-flip { margin-left: auto; margin-right: 6px; width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(0,229,255,.45); background: rgba(0,229,255,.12); color: #7df3ff; display: grid; place-items: center; padding: 0; font-size: 14px; line-height: 1; }
+@media (min-width: 600px) and (min-height: 640px) { #screen > #camera-button, #screen > #camera-pip-container { position: absolute; } }
 #screen > #eloAnti { display: none; position: fixed; left: calc(50% + 50px); bottom: calc(46px + env(safe-area-inset-bottom, 0px)); z-index: 7; align-items: center; gap: 6px; height: 40px; padding: 0 14px 0 10px; border-radius: 999px; font: 700 12.5px/1 inherit; color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.28); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); white-space: nowrap; }
 #screen > #eloAnti .ico { width: 18px; height: 18px; flex: none; }
 #screen > #eloAnti[aria-pressed="true"] { background: rgba(245,158,11,.22); border-color: rgba(251,191,36,.85); color: #fde68a; box-shadow: 0 0 16px rgba(245,158,11,.35); }
@@ -1478,6 +1487,7 @@ html:root[data-theme="dark"]:not(.zz) .nav-in { box-shadow: 0 -12px 34px rgba(0,
 <div class="homebar" aria-hidden="true"></div>
 </div></div></div>
 
+<link rel="stylesheet" href="elo-camera.css">
 <script src="elo-voices.js"></script>
 <script src="elo-voice.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -2185,6 +2195,7 @@ var ELO_TOOLS = {
     return { ok: true, aviso: 'Card exibido. Não repita o conteúdo em voz; faça só um comentário curto.' };
   },
   fechar_cards: function () { EloCards.close(); return { ok: true }; },
+  alternar_camera: function (a) { var on = a.ativo === undefined ? !EloCam.on : (a.ativo === true || a.ativo === 'true'); if (on) EloCam.start(); else EloCam.stop(); return { ok: true, camera: on ? 'ligando' : 'desligada', aviso: on ? 'Câmera ligando; em instantes você vai enxergar o que a pessoa mostrar.' : 'Câmera desligada.' }; },
   modo_microfone: function (a) { var prot = /anti|retorno|mudo|protegid/.test(norm(String(a.modo || ''))); window.setMicMode(prot); return { ok: true, modo: prot ? 'anti_retorno' : 'aberto', aviso: prot ? 'Anti retorno ligado.' : 'Mic aberto.' }; },
   resumo_mes: function (a) {
     var m = Math.max(1, Math.min(12, +a.mes || CUR_M)), l = resPeriodo(mesPref(m)), prev = previsto(l), rec = recebido(l), desp = despMes(m), aRec = Math.max(0, prev - rec), luc = rec - desp, proj = prev - desp, nome = MFULL[m - 1];
@@ -2392,6 +2403,44 @@ function eloWmo(code, day) {
   else if (c >= 95) { t = 'Tempestade'; i = 'storm'; }
   return { text: t, icon: i };
 }
+/* ---------- Câmera (Visão Óptica): o Elo enxerga o que a pessoa mostra, 1 quadro por segundo ---------- */
+var EloCam = {
+  stream: null, timer: null, cv: null, on: false, starting: false, facing: 'user',
+  ui: function (on) {
+    var b = document.getElementById('camera-button'), p = document.getElementById('camera-pip-container'); if (!b || !p) return;
+    b.classList.toggle('is-active', on); b.title = on ? 'Desativar Câmera Óptica' : 'Ativar Câmera Óptica'; b.setAttribute('aria-label', b.title); p.classList.toggle('hidden', !on);
+  },
+  open: function () { return navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: this.facing }, audio: false }); },
+  attach: function (st) {
+    var self = this, v = document.getElementById('camera-pip-video'); self.stream = st; v.style.transform = self.facing === 'user' ? '' : 'none'; v.muted = true; v.srcObject = st; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
+    if (!self.on) EloSfx.play('execution', 0.35);
+    self.on = true; self.ui(true); if (!self.cv) self.cv = document.createElement('canvas');
+    var tr = st.getVideoTracks()[0]; if (tr) tr.onended = function () { self.stop(); };
+    var shot = function () {
+      if (!self.on || !v.videoWidth) return; var w = v.videoWidth, h = v.videoHeight; if (w > 640) { h = Math.round(h * 640 / w); w = 640; }
+      self.cv.width = w; self.cv.height = h; self.cv.getContext('2d').drawImage(v, 0, 0, w, h);
+      var d = self.cv.toDataURL('image/jpeg', 0.6).split(',')[1]; if (d) EloVoice.sendCamera(d);
+    };
+    clearInterval(self.timer); setTimeout(shot, 500); self.timer = setInterval(shot, 1000);
+  },
+  start: function () {
+    var self = this; if (self.on || self.starting) return Promise.resolve();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('Câmera não suportada neste navegador.'); return Promise.resolve(); }
+    self.starting = true;
+    if (!EloVoice.isActive()) EloVoice.start(); /* a câmera precisa da conversa aberta: o Elo é quem vê */
+    return self.open().then(function (st) { self.attach(st); }, function () { toast('Câmera indisponível ou permissão negada.'); self.stop(); }).then(function () { self.starting = false; });
+  },
+  stop: function () {
+    clearInterval(this.timer); this.timer = null; if (this.stream) { this.stream.getTracks().forEach(function (t) { t.stop(); }); this.stream = null; }
+    var v = document.getElementById('camera-pip-video'); if (v) v.srcObject = null; this.on = false; this.starting = false; this.ui(false);
+  },
+  flip: function () {
+    var self = this; if (!self.on) return; self.facing = self.facing === 'user' ? 'environment' : 'user';
+    if (self.stream) self.stream.getTracks().forEach(function (t) { t.stop(); });
+    self.open().then(function (st) { self.attach(st); }, function () { self.facing = self.facing === 'user' ? 'environment' : 'user'; toast('Não consegui girar a câmera.'); self.open().then(function (st) { self.attach(st); }, function () { self.stop(); }); });
+  },
+  toggle: function () { if (this.on) this.stop(); else this.start(); }
+};
 /* ---------- Orbe 3D de partículas do Elo (elo-orb.js, carregado só ao abrir a tela) ---------- */
 var Orb3D = {
   o: null, loading: false, failed: false, face: false,
@@ -2517,6 +2566,15 @@ function belaInit() {
   window.setMicMode = function (prot, quiet) { EloVoice.setMicProtected(prot); antiUi(); if (!quiet) { EloSfx.play('hud', 0.35); toast(prot ? 'Anti retorno ligado: o microfone fica mudo enquanto o Elo fala (ideal com caixa de som).' : 'Mic aberto: você pode falar por cima do Elo (ideal com fones).'); } };
   an.onclick = function () { window.setMicMode(!EloVoice.getMicProtected()); };
   antiUi();
+  var cam = document.createElement('button'); cam.id = 'camera-button'; cam.type = 'button'; cam.setAttribute('aria-label', 'Ativar câmera'); cam.title = 'Ativar Câmera Óptica';
+  cam.innerHTML = '<svg class="icon-camera-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg><svg class="icon-camera-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4" fill="currentColor"></circle></svg>';
+  scr.appendChild(cam);
+  var pip = document.createElement('div'); pip.id = 'camera-pip-container'; pip.className = 'camera-pip-container hidden'; pip.setAttribute('aria-label', 'Visão Óptica do Elo');
+  pip.innerHTML = '<div class="camera-pip-header"><div class="camera-pip-status"><span class="camera-pip-dot"></span><span class="camera-pip-title">VISÃO ÓPTICA // ELO EYE</span></div><button id="camera-pip-flip" type="button" title="Girar câmera" aria-label="Girar câmera">⟲</button><button id="camera-pip-close" type="button" title="Fechar Câmera" aria-label="Fechar câmera">✕</button></div><div class="camera-pip-viewport"><video id="camera-pip-video" autoplay playsinline muted></video><div class="camera-pip-scanline"></div><div class="camera-pip-crosshair"></div><div class="camera-pip-reticle tl"></div><div class="camera-pip-reticle tr"></div><div class="camera-pip-reticle bl"></div><div class="camera-pip-reticle br"></div></div><div class="camera-pip-footer"><span class="camera-pip-fps">640x480 • 1 FPS SYNC</span><span class="camera-pip-status-txt">ONLINE</span></div>';
+  scr.appendChild(pip);
+  cam.onclick = function () { EloCam.toggle(); };
+  document.getElementById('camera-pip-close').onclick = function () { EloCam.stop(); };
+  document.getElementById('camera-pip-flip').onclick = function () { EloCam.flip(); };
   function setV() { var on = EloVoice.getSpeaker(); vb.innerHTML = ic(on ? 'vol' : 'volx'); vb.setAttribute('aria-pressed', on); vb.setAttribute('aria-label', on ? 'Voz do Elo ligada' : 'Voz do Elo desligada'); }
   vb.onclick = function () { EloVoice.setSpeaker(!EloVoice.getSpeaker()); setV(); toast(EloVoice.getSpeaker() ? 'Voz do Elo ligada.' : 'Voz do Elo desligada.'); };
   var bh = document.getElementById('belaHome'); bh.innerHTML = ic('home'); bh.onclick = function () { go('inicio'); };
@@ -2541,11 +2599,11 @@ function belaInit() {
       endTurn: function (interrupted) { eloEndTurn(); if (!interrupted) eloMaybeSwitch(); },
       usage: eloUsageAdd,
       error: function (m) { toast(m); },
-      stopped: function () { eloEndTurn(); micUi(); setBusy(false); }
+      stopped: function () { eloEndTurn(); micUi(); setBusy(false); EloCam.stop(); }
     }
   });
   mb.onclick = function () { if (EloVoice.isActive()) EloVoice.stop(); else EloVoice.start(); micUi(); };
-  window.belaMicOff = function () { if (EloVoice.isActive()) EloVoice.stop(); };
+  window.belaMicOff = function () { if (EloVoice.isActive()) EloVoice.stop(); EloCam.stop(); };
   var fc = document.getElementById('eloFace'); fc.innerHTML = ic('user'); fc.onclick = function () { Orb3D.setFace(!Orb3D.face); };
   var cg = document.getElementById('eloCfg'); cg.innerHTML = ic('sliders'); cg.onclick = function () { openSheet('eloCfg'); };
   eloApplyNames(); micUi(); setV(); orbState('idle', ELO_IDLE); ask('Quanto faturei esse mês?', true);

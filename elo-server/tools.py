@@ -1,6 +1,6 @@
 """Declaração das ferramentas do Elo. A execução acontece no navegador (elo-voice.js), onde estão os dados do negócio."""
 
-TOOL_NAMES = {"consultar_negocio", "verificar_disponibilidade", "listar_reservas", "preparar_reserva", "trocar_assistente", "previsao_tempo", "alternar_rosto", "mostrar_na_tela", "fechar_cards", "resumo_mes", "listar_despesas", "abrir_tela", "proximos_eventos", "pagamentos_pendentes", "detalhe_reserva", "resumo_ano", "relatorio_periodo", "ver_checklist", "ver_whatsapp", "ver_usuarios", "ver_logs", "ver_sessoes", "ver_mapa_acessos", "modo_microfone"}
+TOOL_NAMES = {"consultar_negocio", "verificar_disponibilidade", "listar_reservas", "preparar_reserva", "trocar_assistente", "previsao_tempo", "alternar_rosto", "mostrar_na_tela", "fechar_cards", "resumo_mes", "listar_despesas", "abrir_tela", "proximos_eventos", "pagamentos_pendentes", "detalhe_reserva", "resumo_ano", "relatorio_periodo", "ver_checklist", "ver_whatsapp", "ver_usuarios", "ver_logs", "ver_sessoes", "ver_mapa_acessos", "modo_microfone", "alternar_camera"}
 
 
 def build_tool_declarations(types):
@@ -169,5 +169,12 @@ def build_tool_declarations(types):
             parameters=S(type=T.OBJECT, properties={
                 "modo": S(type=T.STRING, description="anti_retorno ou aberto."),
             }, required=["modo"]),
+        ),
+        types.FunctionDeclaration(
+            name="alternar_camera",
+            description="Liga ou desliga a câmera da pessoa (Visão Óptica). Com a câmera ligada você enxerga o que ela mostra.",
+            parameters=S(type=T.OBJECT, properties={
+                "ativo": S(type=T.BOOLEAN, description="true = ligar a câmera; false = desligar."),
+            }),
         ),
     ]
