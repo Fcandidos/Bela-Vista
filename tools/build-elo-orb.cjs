@@ -10,6 +10,8 @@ import { createOrb } from "${ELO}/src/orb.ts";
 import { createWeatherCard } from "${path.join(__dirname, "weather-card.ts").split(path.sep).join("/")}";
 (window as any).EloOrb = { create: createOrb };
 (window as any).EloWeather = { create: createWeatherCard };
+import { createAudioCaptureGuard } from "${ELO}/src/audio-capture-guard.ts";
+(window as any).EloMicGuard = { create: createAudioCaptureGuard };
 `);
 
 const rewrite = {

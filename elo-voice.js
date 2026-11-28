@@ -116,9 +116,33 @@
   }
 
   /* ---------------- microfone ---------------- */
+  /* Anti retorno do mic: motor adaptativo do Elo (audio-capture-guard) — corta o mic enquanto o Elo fala (caixa de som),
+     filtra ruído de fundo com portão de voz + pré-gravação e permite falar por cima do Elo no modo aberto (fones). */
+  var guard = null, micProtected = false, rmsBuf = null;
+  try { micProtected = localStorage.getItem('elo_mic_mode') === 'protected'; } catch (e) {}
+  function outRms() {
+    if (!analyser) return 0;
+    if (!rmsBuf || rmsBuf.length !== analyser.fftSize) rmsBuf = new Float32Array(analyser.fftSize);
+    analyser.getFloatTimeDomainData(rmsBuf);
+    var s = 0; for (var i = 0; i < rmsBuf.length; i++) s += rmsBuf[i] * rmsBuf[i];
+    return Math.sqrt(s / rmsBuf.length);
+  }
+  function i16ToF32(a) { var f = new Float32Array(a.length); for (var i = 0; i < a.length; i++) f[i] = a[i] / 32768; return f; }
+  function f32ToI16(f) { var o = new Int16Array(f.length); for (var i = 0; i < f.length; i++) { var v = f[i] > 1 ? 1 : f[i] < -1 ? -1 : f[i]; o[i] = v < 0 ? v * 32768 : v * 32767; } return o; }
+  function sendPcm(i16) { ws.send(JSON.stringify({ type: 'audio', data: b64FromBytes(new Uint8Array(i16.buffer)) })); }
   function sendFrame(i16) {
     if (!micOpen || !ready || !ws || ws.readyState !== 1) return;
-    ws.send(JSON.stringify({ type: 'audio', data: b64FromBytes(new Uint8Array(i16.buffer)) }));
+    if (!guard && window.EloMicGuard && stream) {
+      try { guard = window.EloMicGuard.create({ deviceLabel: (stream.getAudioTracks()[0] || {}).label || '', sampleRate: IN_RATE, strictSpeechMute: micProtected }); } catch (e) { guard = null; }
+    }
+    if (!guard) { sendPcm(i16); return; }
+    var speaking = sources.length > 0, d;
+    try { d = guard.processFrame({ samples: i16ToF32(i16), assistantSpeaking: speaking, assistantOutputRms: speaking ? outRms() : 0, nowMs: performance.now() }); }
+    catch (e) { sendPcm(i16); return; }
+    if (speaking && d.bargeInActive) { stopPlayback(); turnDone = true; setState('listening', 'Ouvindo…'); if (cfg.ui && cfg.ui.endTurn) cfg.ui.endTurn(true); }
+    if (ws.bufferedAmount > 256000) return;
+    (d.preRollFrames || []).forEach(function (f) { sendPcm(f32ToI16(f)); });
+    sendPcm(f32ToI16(d.samples));
   }
   function startCapture() {
     srcNode = ctx.createMediaStreamSource(stream);
@@ -213,7 +237,7 @@
     try { if (sink) sink.disconnect(); } catch (e) {}
     try { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
     try { if (ctx && ctx.state !== 'closed') ctx.close(); } catch (e) {}
-    capNode = srcNode = sink = stream = ctx = outGain = analyser = null;
+    capNode = srcNode = sink = stream = ctx = outGain = analyser = guard = null;
     if (state !== 'off') { state = 'off'; if (cfg && cfg.ui && cfg.ui.state) cfg.ui.state('off', ''); }
     if (cfg && cfg.ui && cfg.ui.stopped) cfg.ui.stopped();
   }
@@ -227,6 +251,8 @@
     isReady: function () { return ready; },
     isPlaying: function () { return sources.length > 0; },
     getAnalyser: function () { return analyser; },
+    getMicProtected: function () { return micProtected; },
+    setMicProtected: function (on) { micProtected = !!on; try { localStorage.setItem('elo_mic_mode', micProtected ? 'protected' : 'open'); } catch (e) {} if (guard) guard.strictSpeechMute = micProtected; },
     sendText: function (t) {
       t = String(t || '').trim(); if (!t || !ws || ws.readyState !== 1 || !ready) return false;
       ws.send(JSON.stringify({ type: 'text', text: t })); setState('thinking', 'Pensando…'); return true;

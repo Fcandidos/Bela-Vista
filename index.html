@@ -202,6 +202,11 @@ h2 { font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
 body.orb3d.in-bela #sugg, body.orb3d.in-bela #chat, body.orb3d.in-bela .askbar, body.orb3d.in-bela #v-bela .note, body.orb3d.in-bela .orb-wrap { display: none !important; }
 body.orb3d.in-bela #eloOrbGl { bottom: 0 !important; height: 100% !important; -webkit-mask-image: none !important; mask-image: none !important; }
 #screen > .orb-label { white-space: nowrap; }
+#screen > #eloAnti { display: none; position: fixed; left: calc(50% + 50px); bottom: calc(46px + env(safe-area-inset-bottom, 0px)); z-index: 7; align-items: center; gap: 6px; height: 40px; padding: 0 14px 0 10px; border-radius: 999px; font: 700 12.5px/1 inherit; color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.28); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); white-space: nowrap; }
+#screen > #eloAnti .ico { width: 18px; height: 18px; flex: none; }
+#screen > #eloAnti[aria-pressed="true"] { background: rgba(245,158,11,.22); border-color: rgba(251,191,36,.85); color: #fde68a; box-shadow: 0 0 16px rgba(245,158,11,.35); }
+@media (min-width: 600px) and (min-height: 640px) { #screen > #eloAnti { position: absolute; } }
+body.in-bela #screen > #eloAnti { display: inline-flex; }
 #screen > .orb-label, #screen > #belaMic { display: none; position: fixed; left: 50%; transform: translateX(-50%); z-index: 7; }
 @media (min-width: 600px) and (min-height: 640px) { #screen > .orb-label, #screen > #belaMic { position: absolute; } }
 body.in-bela #screen > .orb-label { display: inline-flex; bottom: calc(118px + env(safe-area-inset-bottom, 0px)); }
@@ -2180,6 +2185,7 @@ var ELO_TOOLS = {
     return { ok: true, aviso: 'Card exibido. Não repita o conteúdo em voz; faça só um comentário curto.' };
   },
   fechar_cards: function () { EloCards.close(); return { ok: true }; },
+  modo_microfone: function (a) { var prot = /anti|retorno|mudo|protegid/.test(norm(String(a.modo || ''))); window.setMicMode(prot); return { ok: true, modo: prot ? 'anti_retorno' : 'aberto', aviso: prot ? 'Anti retorno ligado.' : 'Mic aberto.' }; },
   resumo_mes: function (a) {
     var m = Math.max(1, Math.min(12, +a.mes || CUR_M)), l = resPeriodo(mesPref(m)), prev = previsto(l), rec = recebido(l), desp = despMes(m), aRec = Math.max(0, prev - rec), luc = rec - desp, proj = prev - desp, nome = MFULL[m - 1];
     EloCards.show(function () { return EloCards.info({ kicker: 'RESUMO • ' + nome.toUpperCase() + ' ' + ANO, tag: l.length + (l.length === 1 ? ' reserva' : ' reservas'), titulo: 'Lucro de ' + nome.toLowerCase(), destaque: brl.format(luc), legenda: 'já recebido − despesas', itens: [['Receita prevista', brl0.format(prev)], ['Já recebido', brl0.format(rec)], ['A receber', brl0.format(aRec)], ['Despesas', brl0.format(desp)], ['Lucro projetado', brl0.format(proj)]] }); });
@@ -2506,6 +2512,11 @@ function belaInit() {
   };
   var vb = document.getElementById('voiceBtn'), mb = document.getElementById('belaMic'), scr = document.getElementById('screen');
   scr.appendChild(mb); scr.appendChild(document.querySelector('#v-bela .orb-label'));
+  var an = document.createElement('button'); an.id = 'eloAnti'; an.type = 'button'; scr.appendChild(an);
+  function antiUi() { var p = EloVoice.getMicProtected(); an.innerHTML = ic('shield') + '<span>' + (p ? 'Anti retorno' : 'Mic aberto') + '</span>'; an.setAttribute('aria-pressed', p); an.setAttribute('aria-label', p ? 'Anti retorno ligado: o microfone fica mudo enquanto o Elo fala. Toque para voltar ao mic aberto.' : 'Mic aberto: você pode falar por cima do Elo. Toque para ligar o anti retorno.'); an.title = an.getAttribute('aria-label'); }
+  window.setMicMode = function (prot, quiet) { EloVoice.setMicProtected(prot); antiUi(); if (!quiet) { EloSfx.play('hud', 0.35); toast(prot ? 'Anti retorno ligado: o microfone fica mudo enquanto o Elo fala (ideal com caixa de som).' : 'Mic aberto: você pode falar por cima do Elo (ideal com fones).'); } };
+  an.onclick = function () { window.setMicMode(!EloVoice.getMicProtected()); };
+  antiUi();
   function setV() { var on = EloVoice.getSpeaker(); vb.innerHTML = ic(on ? 'vol' : 'volx'); vb.setAttribute('aria-pressed', on); vb.setAttribute('aria-label', on ? 'Voz do Elo ligada' : 'Voz do Elo desligada'); }
   vb.onclick = function () { EloVoice.setSpeaker(!EloVoice.getSpeaker()); setV(); toast(EloVoice.getSpeaker() ? 'Voz do Elo ligada.' : 'Voz do Elo desligada.'); };
   var bh = document.getElementById('belaHome'); bh.innerHTML = ic('home'); bh.onclick = function () { go('inicio'); };
