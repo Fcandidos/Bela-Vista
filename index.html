@@ -266,6 +266,8 @@ body.orb3d.in-bela #eloFace[aria-pressed="true"] { background: var(--green); col
 }
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--card); border-radius: 999px; padding: 4px; box-shadow: var(--shadow); }
 .seg button { padding: 12px 6px; border-radius: 999px; font-weight: 700; font-size: 14.5px; color: var(--muted); min-height: 48px; }
+#finSeg { grid-auto-columns: auto; }
+#finSeg button { padding: 12px 4px; font-size: clamp(11.5px, 3.35vw, 14.5px); white-space: nowrap; }
 .seg.sm { padding: 3px; box-shadow: none; background: var(--bg); }
 .seg.sm button { padding: 7px 12px; font-size: 12.5px; min-height: 36px; }
 .sel { font: inherit; font-size: 15px; font-weight: 600; padding: 10px 14px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--card); color: var(--fg); min-height: 50px; min-width: 0; flex: 1; }
@@ -1358,6 +1360,7 @@ html:root[data-theme="dark"]:not(.zz) .nav-in { box-shadow: 0 -12px 34px rgba(0,
         <button data-fin="fin" aria-pressed="true">Financeiro</button>
         <button data-fin="despesas" aria-pressed="false">Despesas</button>
         <button data-fin="relatorios" aria-pressed="false">Relatórios</button>
+        <button data-fin="rent" aria-pressed="false">Rentabilidade</button>
       </div></div>
 
       <!-- Financeiro -->
@@ -1382,6 +1385,9 @@ html:root[data-theme="dark"]:not(.zz) .nav-in { box-shadow: 0 -12px 34px rgba(0,
           <p class="hint">Deslize a tabela para o lado para ver todas as colunas.</p>
         </div>
       </div>
+
+      <!-- Rentabilidade (rentabilidade.js) -->
+      <div class="panel" id="p-rent" hidden></div>
 
       <!-- Despesas -->
       <div class="panel" id="p-despesas" hidden>
@@ -1488,6 +1494,7 @@ html:root[data-theme="dark"]:not(.zz) .nav-in { box-shadow: 0 -12px 34px rgba(0,
 </div></div></div>
 
 <link rel="stylesheet" href="elo-camera.css">
+<script src="rentabilidade.js"></script>
 <script src="elo-voices.js"></script>
 <script src="elo-voice.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -2680,13 +2687,15 @@ function go(id) {
   var v = document.getElementById('v-' + id); stagger(v); reveal(v); countUp(v); if (id === 'inicio') countUp(document.getElementById('homeTop'));
 }
 var finPanel = 'fin';
+function renderRent() { if (window.Rentabilidade) Rentabilidade.render(document.getElementById('p-rent'), RES, DESP); }
 function finGo(p) {
-  if (AUTH.email && !can({ fin: 'financeiro', despesas: 'despesas', relatorios: 'relatorios' }[p])) { toast('Sem permissão para acessar este módulo'); return; }
+  if (AUTH.email && !can({ fin: 'financeiro', despesas: 'despesas', relatorios: 'relatorios', rent: 'financeiro' }[p])) { toast('Sem permissão para acessar este módulo'); return; }
   finPanel = p;
-  ['fin', 'despesas', 'relatorios'].forEach(function (k) { document.getElementById('p-' + k).hidden = k !== p; });
+  ['fin', 'despesas', 'relatorios', 'rent'].forEach(function (k) { document.getElementById('p-' + k).hidden = k !== p; });
   document.querySelectorAll('#finSeg button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.fin === p); });
   document.getElementById('finNew').hidden = p !== 'despesas';
   go('financeiro');
+  if (p === 'rent') renderRent();
   var pn = document.getElementById('p-' + p); stagger(pn); reveal(pn); countUp(pn);
 }
 var undoFn = null;
@@ -2953,7 +2962,7 @@ function setThemeMode(m) { themeMode = m; if (m === 'auto') delete document.docu
 tb.onclick = function () { setThemeMode(isDark() ? 'light' : 'dark'); };
 
 document.getElementById('nav').innerHTML = TABS.map(function (t) { return t[0] === 'bela' ? '<button class="bela-btn" data-t="bela" aria-label="Elo"><span class="navorb"><canvas id="navOrb"></canvas></span>Elo</button>' : '<button data-t="' + t[0] + '">' + ic(t[2]) + t[1] + '</button>'; }).join('');
-function renderAll() { if (!document.getElementById('v-adm').hidden) renderAdm(); renderHome(); renderRes(); renderCal(); renderFin(); renderDesp(); renderRel(); renderMenu(); renderCheck(); renderWa(); stagger(document.getElementById('app')); }
+function renderAll() { if (!document.getElementById('v-adm').hidden) renderAdm(); renderHome(); renderRes(); renderCal(); renderFin(); renderDesp(); renderRel(); renderRent(); renderMenu(); renderCheck(); renderWa(); stagger(document.getElementById('app')); }
 ['renderFin', 'renderDesp', 'renderRel', 'renderRes'].forEach(function (n) { var f = window[n]; window[n] = function () { f.apply(null, arguments); stagger(document.getElementById('app')); }; });
 
 /* ===== ações administrativas ===== */
@@ -4145,7 +4154,7 @@ function rbacUI() {
   var map = { inicio: 'dashboard', reservas: 'reservas', bela: 'bela' };
   document.querySelectorAll('#nav button').forEach(function (b) { var t = b.dataset.t; b.hidden = t === 'mais' ? false : !canView(t); });
   [['.rb[data-sheet="reserva"]', 'reservas'], ['.rb[data-go="agenda"]', 'calendario'], ['.rb[data-sheet="despesa"]', 'despesas'], ['.rb[data-go="whatsapp"]', 'whatsapp'], ['.ask[data-go="bela"]', 'bela']].forEach(function (x) { var el = document.querySelector(x[0]); if (el) el.hidden = !can(x[1]); });
-  document.querySelectorAll('#finSeg button').forEach(function (b) { b.hidden = !can({ fin: 'financeiro', despesas: 'despesas', relatorios: 'relatorios' }[b.dataset.fin]); });
+  document.querySelectorAll('#finSeg button').forEach(function (b) { b.hidden = !can({ fin: 'financeiro', despesas: 'despesas', relatorios: 'relatorios', rent: 'financeiro' }[b.dataset.fin]); });
 }
 
 document.getElementById('balYear').textContent = ANO; document.getElementById('dashYear').textContent = 'Ano ' + ANO; document.getElementById('finAno').innerHTML = '<option value="' + ANO + '">' + ANO + '</option>';

@@ -2783,6 +2783,12 @@ select option{background:#060d14;color:#e8f4ff;}
 
     <!-- ===== FINANCEIRO ===== -->
     <div id="tab-financeiro" class="admin-tab-content">
+      <div class="adm-subnav" id="fin-subnav">
+        <button class="adm-sub-btn active" type="button" data-finsub="geral" onclick="finSub('geral')">📈 Visão geral</button>
+        <button class="adm-sub-btn" type="button" data-finsub="rent" onclick="finSub('rent')">🏦 Rentabilidade</button>
+      </div>
+      <div id="fin-rent" hidden></div>
+      <div id="fin-geral">
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:24px">
         <div><div class="page-title">Financeiro</div><div class="page-sub">Receita · Despesas · Lucro</div></div>
         <div style="display:flex;gap:8px;align-items:center">
@@ -2832,6 +2838,7 @@ select option{background:#060d14;color:#e8f4ff;}
             <tbody id="fin-tbody"></tbody>
           </table>
         </div>
+      </div>
       </div>
     </div>
 
@@ -3727,6 +3734,7 @@ select option{background:#060d14;color:#e8f4ff;}
 <!-- ============================================================ -->
 <!-- FIREBASE SDK (compat — funciona com scripts clássicos)      -->
 <!-- ============================================================ -->
+<script src="rentabilidade.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script>
 // ===== EMAILJS CONFIG =====
@@ -4592,11 +4600,11 @@ function goSubTab(sub) {
   }
   // Esconde todos os sub-tabs
   document.querySelectorAll('.adm-sub-content').forEach(el => el.classList.remove('active'));
-  document.querySelectorAll('.adm-sub-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('#adm-subnav .adm-sub-btn').forEach(b => b.classList.remove('active'));
   // Ativa o sub-tab alvo
   const subEl = document.getElementById('subtab-' + sub);
   if (subEl) subEl.classList.add('active');
-  document.querySelectorAll('.adm-sub-btn').forEach(b => {
+  document.querySelectorAll('#adm-subnav .adm-sub-btn').forEach(b => {
     if (b.getAttribute('onclick') && b.getAttribute('onclick').includes("'" + sub + "'")) b.classList.add('active');
   });
   try { sessionStorage.setItem('vf_subtab', sub); } catch(e) {}
@@ -6001,7 +6009,15 @@ function sortExtrato(col) {
   renderFinanceiro();
 }
 
+// Sub-abas do Financeiro: visão geral e rentabilidade (rentabilidade.js)
+function finSub(sub) {
+  document.getElementById('fin-geral').hidden = sub !== 'geral';
+  document.getElementById('fin-rent').hidden = sub !== 'rent';
+  document.querySelectorAll('#fin-subnav [data-finsub]').forEach(b => b.classList.toggle('active', b.dataset.finsub === sub));
+  renderFinanceiro();
+}
 function renderFinanceiro() {
+  if (window.Rentabilidade) Rentabilidade.render(document.getElementById('fin-rent'), reservas, despesas);
   const anoAtual = new Date().getFullYear();
   const selAno = document.getElementById('fin-ano');
   if (selAno && !selAno.options.length) {
