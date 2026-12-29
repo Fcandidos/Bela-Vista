@@ -1256,12 +1256,12 @@ html:root[data-theme="dark"]:not(.zz) .nav-in { box-shadow: 0 -12px 34px rgba(0,
       <button class="ask" data-go="bela"><span class="mini"></span><span class="mid"><b>Pergunte ao Elo</b><small>“Elo, quanto faturei?”</small></span><span class="chev" data-i="right"></span></button>
 
       <div class="sec">
-        <div class="sec-h"><h2>Visão geral</h2><span class="sub" id="dashYear">Ano 2026</span></div>
+        <div class="sec-h"><h2>Visão geral</h2><select class="sel ano-sel" aria-label="Ano dos dados" style="flex:none;min-height:42px;padding:6px 12px"></select></div>
         <div class="mgrid" id="dashMetrics"></div>
       </div>
 
       <div class="card">
-        <div class="card-h"><div class="logo t-green" data-i="trend"></div><div><h3>Receita mensal</h3><p>Faturamento do ano atual</p></div></div>
+        <div class="card-h"><div class="logo t-green" data-i="trend"></div><div><h3>Receita mensal</h3><p>Faturamento mês a mês</p></div></div>
         <div id="dashChart"></div>
         <div class="detail" id="dashDetail"></div>
       </div>
@@ -1361,7 +1361,7 @@ html:root[data-theme="dark"]:not(.zz) .nav-in { box-shadow: 0 -12px 34px rgba(0,
       <!-- Financeiro -->
       <div class="panel" id="p-fin">
         <div class="selrow">
-          <select class="sel" id="finAno" aria-label="Ano"><option value="2026">2026</option></select>
+          <select class="sel ano-sel" aria-label="Ano dos dados"></select>
           <select class="sel" id="finMes" aria-label="Mês"></select>
         </div>
         <div class="mgrid" id="finKpis"></div>
@@ -1387,6 +1387,7 @@ html:root[data-theme="dark"]:not(.zz) .nav-in { box-shadow: 0 -12px 34px rgba(0,
       <!-- Despesas -->
       <div class="panel" id="p-despesas" hidden>
         <div><h2>Despesas</h2><p class="page-s">Controle de gastos operacionais</p></div>
+        <div class="selrow"><select class="sel ano-sel" aria-label="Ano dos dados"></select></div>
         <div class="mgrid" id="despStats"></div>
         <div class="card">
           <div class="card-h"><div class="logo t-red" data-i="trendDown"></div><div><h3 id="despChartTitle">Despesas — Este mês</h3></div>
@@ -1408,6 +1409,7 @@ html:root[data-theme="dark"]:not(.zz) .nav-in { box-shadow: 0 -12px 34px rgba(0,
       <!-- Relatórios -->
       <div class="panel" id="p-relatorios" hidden>
         <div class="page-head"><div><h2>Relatórios</h2><p class="page-s">Análise financeira e de desempenho</p></div><button class="btn pdfbtn" type="button" data-act="pdfopen" data-keep="1"><span data-i="doc"></span>PDF</button></div>
+        <div class="selrow"><select class="sel ano-sel" aria-label="Ano dos dados"></select></div>
         <div class="seg" id="relPer" role="group" aria-label="Período do relatório">
           <button data-per="semanal" aria-pressed="false">Esta semana</button>
           <button data-per="mensal" aria-pressed="true">Este mês</button>
@@ -1673,9 +1675,20 @@ function aReceber(l) { return sum(l.filter(function (r) { return r.pagamento ===
 function previsto(l) { return sum(l.map(function (r) { return r.total; })); }
 function resPeriodo(pref) { return ativas().filter(function (r) { return primeira(r).indexOf(pref) === 0; }); }
 function despPeriodo(pref) { return DESP.filter(function (d) { return d.data.indexOf(pref) === 0; }); }
-function mesPref(m) { return ANO + '-' + p2(m); }
-function recMes(m) { return previsto(resPeriodo(mesPref(m))); }
-function despMes(m) { return sum(despPeriodo(mesPref(m)).map(function (d) { return d.valor; })); }
+/* sem o ano, vale o ano atual (é assim que a Elo pergunta); as telas passam anoV, o ano escolhido no seletor */
+var anoV = ANO;
+function ultMes() { return anoV === ANO ? CUR_M : 12; }
+function mesIni(vals) { if (anoV === ANO) return CUR_M - 1; for (var i = vals.length - 1; i > 0; i--) if (vals[i]) return i; return 0; }
+function anosDados() { var a = {}; a[ANO] = 1; RES.forEach(function (r) { a[primeira(r).slice(0, 4)] = 1; }); DESP.forEach(function (d) { a[String(d.data).slice(0, 4)] = 1; }); return Object.keys(a).filter(function (y) { return /^20\d\d$/.test(y); }).sort().reverse(); }
+function syncAno() {
+  var l = anosDados(); if (l.indexOf(anoV) < 0) { anoV = ANO; dashSel = -1; }
+  document.querySelectorAll('.ano-sel').forEach(function (s) { s.innerHTML = l.map(function (y) { return '<option value="' + y + '">' + y + '</option>'; }).join(''); s.value = anoV; });
+  document.getElementById('balYear').textContent = anoV;
+  ['despPer', 'relPer'].forEach(function (id) { document.getElementById(id).style.display = anoV === ANO ? '' : 'none'; }); /* semana e mês só existem no ano atual */
+}
+function mesPref(m, a) { return (a || ANO) + '-' + p2(m); }
+function recMes(m, a) { return previsto(resPeriodo(mesPref(m, a))); }
+function despMes(m, a) { return sum(despPeriodo(mesPref(m, a)).map(function (d) { return d.valor; })); }
 /* com o ano quando pedido ou quando não é o ano atual: 10 jan de 2026 e 10 jan de 2027 não podem parecer iguais */
 function dia(r, comAno) { var y = primeira(r).slice(0, 4); return diaMes(r) + (comAno || y !== ANO ? ' ' + y : ''); }
 function diaMes(r) { var a = r.datas.map(function (d) { return +d.split('-')[2]; }); var m = MABR[+primeira(r).split('-')[1] - 1]; return a.length > 1 ? a[0] + '–' + a[a.length - 1] + ' ' + m : a[0] + ' ' + m; }
@@ -1747,7 +1760,7 @@ function areaChart(id, labels, series, o) {
   if (st.sel > last) st.sel = last;
   if (st.active >= series.length) st.active = 0;
   st.redraw = function () { areaChart(id, labels, series, o); };
-  var W = 340, H = 216, pl = 8, pr = 8, pt = 16, pb = 30, step = (W - pl - pr) / (n - 1);
+  var W = 340, H = 216, pl = 8, pr = 8, pt = 16, pb = 30, step = (W - pl - pr) / Math.max(n - 1, 1); /* em janeiro só há um mês */
   var all = []; series.forEach(function (s) { for (var j = 0; j <= last; j++) all.push(s.vals[j]); });
   var hi = Math.max.apply(null, all.concat([1])), lo = Math.min.apply(null, all.concat([0]));
   var nm = niceMax(hi), top = nm.step * nm.n, nl = lo < 0 ? Math.ceil(-lo / nm.step) : 0, bot = -nl * nm.step;
@@ -1775,7 +1788,7 @@ function areaChart(id, labels, series, o) {
   var svg = el.querySelector('svg'), vEl = el.querySelector('.ac-v'), shown = null;
   function head(anim) {
     var sx = series[st.active], v = sx.vals[st.sel], pv = st.sel > 0 ? sx.vals[st.sel - 1] : 0;
-    el.querySelector('.ac-l').textContent = sx.name + ' · ' + MFULL[st.sel] + ' ' + ANO;
+    el.querySelector('.ac-l').textContent = sx.name + ' · ' + MFULL[st.sel] + ' ' + anoV;
     var fmt = function (x) { return (x < 0 ? '− ' : '') + brl0.format(Math.abs(x)); };
     if (anim && !reduce && shown !== null) { var from = shown, t0 = performance.now(); (function tk(t) { var kk = Math.min(1, (t - t0) / 280); vEl.textContent = fmt(from + (v - from) * (1 - Math.pow(1 - kk, 3))); if (kk < 1) requestAnimationFrame(tk); else vEl.textContent = fmt(v); })(t0); } else vEl.textContent = fmt(v);
     shown = v;
@@ -1807,15 +1820,15 @@ function lembretesPend() {
   return Object.keys(last).filter(function (n) { return dayDiff(last[n], HOJE) >= 30 && !LEMB_ENV[n]; }).map(function (n) { return { nome: n, ultima: last[n], dias: dayDiff(last[n], HOJE) }; }).sort(function (a, b) { return b.dias - a.dias; });
 }
 function renderHome() {
-  var at = ativas(), rec = recebido(at), pend = aReceber(at), prev = previsto(at);
+  var at = ativas(), ay = resPeriodo(anoV), rec = recebido(ay), pend = aReceber(at), prev = previsto(ay); /* at = tudo (o que falta receber); ay = só o ano escolhido */
   var pendentes = at.filter(function (r) { return r.pagamento === 'pendente'; });
   var hv = document.getElementById('heroVal'); hv.textContent = mm(rec); hv.dataset.count = rec; hv.dataset.fmt = 'brl';
   document.getElementById('heroPill').innerHTML = (hidden ? 'A receber' : 'A receber ' + brl0.format(pend)) + ' <span class="pill-ch">' + ic('right') + '</span>';
-  var despAno = despPeriodo(ANO), nDesp = despAno.length;
+  var despAno = despPeriodo(anoV), nDesp = despAno.length, resAno = RES.filter(function (r) { return primeira(r).indexOf(anoV) === 0; });
   var M = [
-    ['t-blue', 'list', 'Total de reservas', String(RES.length), at.length + ' ativas', '', 'reservas', 'int', RES.length],
-    ['t-green', 'check', 'Já recebido', mm(rec, brl0), at.filter(function (r) { return r.pagamento === 'pago'; }).length + ' pagas', 'ok-t', 'financeiro', 'brl0', rec],
-    ['t-amber', 'clock', 'A receber (saldo)', mm(pend, brl0), pendentes.length + ' pendentes', 'warn-t', 'areceber', 'brl0', pend],
+    ['t-blue', 'list', 'Total de reservas', String(resAno.length), ay.length + ' ativas', '', 'reservas', 'int', resAno.length],
+    ['t-green', 'check', 'Já recebido', mm(rec, brl0), ay.filter(function (r) { return r.pagamento === 'pago'; }).length + ' pagas', 'ok-t', 'financeiro', 'brl0', rec],
+    ['t-amber', 'clock', 'A receber (saldo)', mm(pend, brl0), pendentes.length + ' pendentes, todos os anos', 'warn-t', 'areceber', 'brl0', pend],
     ['t-blue', 'trend', 'Receita prevista', mm(prev, brl0), 'total confirmado', '', 'financeiro', 'brl0', prev],
     ['t-red', 'wallet', 'Despesas anuais', mm(sum(despAno.map(function (d) { return d.valor; })), brl0), nDesp + ' lançamentos', 'err-t', 'despesas', 'brl0', sum(despAno.map(function (d) { return d.valor; }))],
     ['t-violet', 'chat', 'Lembretes pendentes', String(lembretesPend().length), 'retorno 30 dias', 'pur-t', 'whatsapp', 'int', lembretesPend().length],
@@ -1825,8 +1838,10 @@ function renderHome() {
     var go = m[6] === 'areceber' ? 'data-sheet="areceber"' : m[6] === 'despesas' || m[6] === 'financeiro' ? 'data-fin="' + (m[6] === 'despesas' ? 'despesas' : 'fin') + '"' : 'data-go="' + m[6] + '"';
     return '<button class="metric" ' + go + '><span class="mi ' + m[0] + '">' + ic(m[1]) + '</span><span class="l">' + m[2] + '</span><b class="' + m[5] + '"' + (hidden || m[7] === 'x' ? '' : ' data-count="' + m[8] + '" data-fmt="' + m[7] + '"') + '>' + m[3] + '</b><span class="s ' + m[5] + '">' + m[4] + '</span></button>';
   }).join('');
-  var vals = []; for (var i = 1; i <= CUR_M; i++) vals.push(recMes(i));
-  areaChart('dashChart', MABR.slice(0, CUR_M), [{ name: 'Receita', vals: vals, color: 'var(--c-rec)' }], { key: 'dash', sel: dashSel, onSelect: function (i) { dashSel = i; dashDetail(vals); } });
+  var vals = []; for (var i = 1; i <= ultMes(); i++) vals.push(recMes(i, anoV));
+  if (dashSel < 0 || dashSel >= vals.length) dashSel = mesIni(vals);
+  document.getElementById('dashDetail').innerHTML = '';
+  areaChart('dashChart', MABR.slice(0, ultMes()), [{ name: 'Receita', vals: vals, color: 'var(--c-rec)' }], { key: 'dash' + anoV, sel: dashSel, onSelect: function (i) { dashSel = i; dashDetail(vals); } });
   var pct = prev ? Math.round(rec / prev * 100) : 0, C = 2 * Math.PI * 34;
   document.getElementById('ring').innerHTML = '<svg viewBox="0 0 84 84" width="84" height="84"><circle cx="42" cy="42" r="34" fill="none" stroke="var(--green-soft)" stroke-width="9"/><circle cx="42" cy="42" r="34" fill="none" stroke="var(--green)" stroke-width="9" stroke-linecap="round" style="--c:' + C.toFixed(1) + '" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - pct / 100)).toFixed(1) + '"/></svg><b data-count="' + pct + '" data-fmt="pct">' + pct + '%</b>';
   document.getElementById('goalTxt').textContent = mm(rec, brl0) + ' de ' + mm(prev, brl0);
@@ -1841,7 +1856,7 @@ function renderHome() {
   }).join('') || '<p class="empty">Todos os pagamentos em dia</p>';
   document.getElementById('quickCats').innerHTML = ['agua', 'energia', 'limpeza', 'manutencao'].map(function (k) { return '<button class="tile" data-sheet="despesa" data-cat="' + k + '"><i class="i3d"><img src="ico/' + k + '.png" alt="" width="228" height="230" decoding="async"></i>' + CAT[k].label + '</button>'; }).join('');
 }
-function dashDetail(vals) { document.getElementById('dashDetail').innerHTML = '<span>' + MFULL[dashSel] + '</span><b>' + brl.format(vals[dashSel]) + '</b><span class="sub">' + resPeriodo(mesPref(dashSel + 1)).length + ' reservas</span>'; }
+function dashDetail(vals) { document.getElementById('dashDetail').innerHTML = '<span>' + MFULL[dashSel] + '</span><b>' + brl.format(vals[dashSel]) + '</b><span class="sub">' + resPeriodo(mesPref(dashSel + 1, anoV)).length + ' reservas</span>'; }
 
 /* ---------- RESERVAS ---------- */
 var filtro = 'all';
@@ -1900,7 +1915,7 @@ function renderCal(dir) {
 var finMes = '';
 var extSort = { col: 'data', dir: -1 };
 function renderFin() {
-  var pref = finMes ? ANO + '-' + finMes : ANO, rp = resPeriodo(pref), dp = despPeriodo(pref);
+  var pref = finMes ? anoV + '-' + finMes : anoV, rp = resPeriodo(pref), dp = despPeriodo(pref);
   var rTot = previsto(rp), rPaga = recebido(rp), rPend = aReceber(rp), tDesp = sum(dp.map(function (d) { return d.valor; }));
   var lucro = rPaga - tDesp, proj = rTot - tDesp, marg = rPaga > 0 ? Math.round(lucro / rPaga * 100) : 0;
   var nP = rp.filter(function (r) { return r.pagamento === 'pago'; }).length, nPe = rp.filter(function (r) { return r.pagamento !== 'pago'; }).length;
@@ -1917,13 +1932,14 @@ function renderFin() {
     return '<' + (k[2] === 'A receber (saldo)' ? 'button class="metric" data-sheet="areceber"' : 'div class="metric"') + '><span class="mi ' + k[0] + '">' + ic(k[1]) + '</span><span class="l">' + k[2] + '</span><b class="' + k[5] + '" data-count="' + k[3] + '" data-fmt="' + (k[6] === 'sg' ? 'sg' : 'brl') + '">' + (k[6] === 'sg' ? sg(k[3]) : brl.format(k[3])) + '</b><span class="s ' + (k[5] === 'ok-t' || k[5] === 'err-t' || k[5] === 'warn-t' ? k[5] : '') + '">' + k[4] + '</span></' + (k[2] === 'A receber (saldo)' ? 'button' : 'div') + '>';
   }).join('');
   var R = [], D = [], L = [];
-  for (var m = 1; m <= CUR_M; m++) { R.push(recMes(m)); D.push(despMes(m)); L.push(R[m - 1] - D[m - 1]); }
-  var sel = finMes ? +finMes - 1 : CUR_M - 1;
-  document.getElementById('finChartTitle').textContent = 'Receita vs Despesas — ' + (finMes ? MABR[+finMes - 1] + '/' + ANO : ANO);
+  for (var m = 1; m <= Math.max(ultMes(), +finMes || 1); m++) { R.push(recMes(m, anoV)); D.push(despMes(m, anoV)); L.push(R[m - 1] - D[m - 1]); }
+  var sel = finMes ? +finMes - 1 : mesIni(R.map(function (v, i) { return v || D[i]; }));
+  document.getElementById('finChartTitle').textContent = 'Receita vs Despesas — ' + (finMes ? MABR[+finMes - 1] + '/' + anoV : anoV);
   var det = function (i) { document.getElementById('finDetail').innerHTML = '<b>' + MFULL[i] + '</b><span>Receita <b>' + brl0.format(R[i]) + '</b></span><span>Despesas <b>' + brl0.format(D[i]) + '</b></span><span class="' + (L[i] >= 0 ? 'ok-t' : 'err-t') + '">' + (L[i] >= 0 ? 'Lucro' : 'Prejuízo') + ' <b>' + brl0.format(Math.abs(L[i])) + '</b></span>'; };
-  areaChart('finChart', MABR.slice(0, CUR_M), [{ name: 'Receita', vals: R, color: 'var(--c-rec)' }, { name: 'Despesas', vals: D, color: 'var(--c-desp)', bad: true }, { name: 'Lucro', vals: L, color: 'var(--c-luc)' }], { key: 'fin' + finMes, sel: sel, onSelect: det });
+  document.getElementById('finDetail').innerHTML = '';
+  areaChart('finChart', MABR.slice(0, R.length), [{ name: 'Receita', vals: R, color: 'var(--c-rec)' }, { name: 'Despesas', vals: D, color: 'var(--c-desp)', bad: true }, { name: 'Lucro', vals: L, color: 'var(--c-luc)' }], { key: 'fin' + anoV + finMes, sel: sel, onSelect: det });
   var mg = '';
-  for (var i = 0; i < CUR_M; i++) {
+  for (var i = 0; i < R.length; i++) {
     if (!R[i] && !D[i]) continue;
     var g = R[i] > 0 ? Math.round(L[i] / R[i] * 100) : (D[i] > 0 ? -100 : 0), cor = g >= 0 ? 'var(--c-rec)' : 'var(--c-pre)';
     mg += '<div class="mg"><span>' + MABR[i] + '</span><span class="tr"><i style="width:' + Math.min(Math.abs(g), 100) + '%;background:' + cor + '"></i></span><b class="' + (g >= 0 ? 'ok-t' : 'err-t') + '">' + (g > 0 ? '+' : '') + g + '%</b></div>';
@@ -1941,17 +1957,17 @@ FMT.pct = { format: function (v) { return Math.round(v) + '%'; } };
 /* ---------- DESPESAS ---------- */
 var despPer = 'mes', despCat = '', despSort = { col: 'data', dir: -1 };
 function renderDesp() {
-  var mp = mesPref(CUR_M), tM = despPeriodo(mp), tA = despPeriodo(ANO), sM = sum(tM.map(function (d) { return d.valor; })), sA = sum(tA.map(function (d) { return d.valor; }));
+  var atual = anoV === ANO, per = atual ? despPer : 'ano', mp = atual ? mesPref(CUR_M) : anoV, tM = despPeriodo(mp), tA = despPeriodo(anoV), sM = sum(tM.map(function (d) { return d.valor; })), sA = sum(tA.map(function (d) { return d.valor; }));
   var cm = {}; tM.forEach(function (d) { cm[d.cat] = (cm[d.cat] || 0) + d.valor; });
   var maior = Object.keys(cm).sort(function (a, b) { return cm[b] - cm[a]; })[0];
   document.getElementById('despStats').innerHTML =
-    '<div class="metric"><span class="mi t-amber">' + ic('wallet') + '</span><span class="l">Total este mês</span><b data-count="' + sM + '" data-fmt="brl0">' + brl0.format(sM) + '</b><span class="s">' + tM.length + ' lançamentos</span></div>' +
-    '<div class="metric"><span class="mi t-violet">' + ic('cal') + '</span><span class="l">Total este ano</span><b data-count="' + sA + '" data-fmt="brl0">' + brl0.format(sA) + '</b><span class="s">' + tA.length + ' lançamentos</span></div>' +
-    '<div class="metric"><span class="mi ' + (maior ? CAT[maior].t : 't-gray') + '">' + ic(maior ? CAT[maior].icon : 'box') + '</span><span class="l">Maior categoria (mês)</span><b>' + (maior ? CAT[maior].label : '—') + '</b><span class="s">' + (maior ? brl0.format(cm[maior]) : '') + '</span></div>';
+    (!atual ? '' : '<div class="metric"><span class="mi t-amber">' + ic('wallet') + '</span><span class="l">Total este mês</span><b data-count="' + sM + '" data-fmt="brl0">' + brl0.format(sM) + '</b><span class="s">' + tM.length + ' lançamentos</span></div>') +
+    '<div class="metric"><span class="mi t-violet">' + ic('cal') + '</span><span class="l">' + (atual ? 'Total este ano' : 'Total de ' + anoV) + '</span><b data-count="' + sA + '" data-fmt="brl0">' + brl0.format(sA) + '</b><span class="s">' + tA.length + ' lançamentos</span></div>' +
+    '<div class="metric"><span class="mi ' + (maior ? CAT[maior].t : 't-gray') + '">' + ic(maior ? CAT[maior].icon : 'box') + '</span><span class="l">Maior categoria (' + (atual ? 'mês' : anoV) + ')</span><b>' + (maior ? CAT[maior].label : '—') + '</b><span class="s">' + (maior ? brl0.format(cm[maior]) : '') + '</span></div>';
   var labels, vals, lst;
-  if (despPer === 'mes') { labels = ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4']; vals = [0, 0, 0, 0]; lst = tM; tM.forEach(function (d) { vals[Math.min(Math.floor((+d.data.split('-')[2] - 1) / 7), 3)] += d.valor; }); document.getElementById('despChartTitle').textContent = 'Despesas — Este mês'; }
-  else { labels = MABR.slice(0, CUR_M); vals = labels.map(function (x, i) { return despMes(i + 1); }); lst = tA; document.getElementById('despChartTitle').textContent = 'Despesas — Este ano'; }
-  if (despPer === 'ano') areaChart('despChart', labels, [{ name: 'Despesas', vals: vals, color: 'var(--c-desp)', bad: true }], { key: 'desp' });
+  if (per === 'mes') { labels = ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4']; vals = [0, 0, 0, 0]; lst = tM; tM.forEach(function (d) { vals[Math.min(Math.floor((+d.data.split('-')[2] - 1) / 7), 3)] += d.valor; }); document.getElementById('despChartTitle').textContent = 'Despesas — Este mês'; }
+  else { labels = MABR.slice(0, ultMes()); vals = labels.map(function (x, i) { return despMes(i + 1, anoV); }); lst = tA; document.getElementById('despChartTitle').textContent = 'Despesas — ' + (atual ? 'Este ano' : anoV); }
+  if (per === 'ano') areaChart('despChart', labels, [{ name: 'Despesas', vals: vals, color: 'var(--c-desp)', bad: true }], { key: 'desp' + anoV });
   else barChart('despChart', labels, [{ vals: vals, cls: 'b-desp' }], { labelVals: true });
   var ct = {}; lst.forEach(function (d) { ct[d.cat] = (ct[d.cat] || 0) + d.valor; });
   var tot = Math.max(sum(Object.keys(ct).map(function (k) { return ct[k]; })), 1);
@@ -1961,7 +1977,7 @@ function renderDesp() {
   }).join('') || '<p class="empty">Nenhuma despesa no período</p>';
   var sel = document.getElementById('despFilter');
   if (!sel.options.length) sel.innerHTML = '<option value="">Todas as categorias</option>' + Object.keys(CAT).map(function (k) { return '<option value="' + k + '">' + CAT[k].label + '</option>'; }).join('');
-  var l = DESP.filter(function (d) { return !despCat || d.cat === despCat; });
+  var l = tA.filter(function (d) { return !despCat || d.cat === despCat; });
   l = sortTbl(l, despSort.col, despSort.dir, { data: function (d) { return d.data; }, cat: function (d) { return CAT[d.cat].label; }, desc: function (d) { return d.desc.toLowerCase(); }, valor: function (d) { return d.valor; } });
   document.getElementById('despTbl').innerHTML = l.length ? '<table><thead><tr>' + th('Data', 'data', despSort) + th('Categoria', 'cat', despSort) + th('Descrição', 'desc', despSort) + th('Valor', 'valor', despSort, true) + '<th>Obs</th><th></th></tr></thead><tbody>' +
     l.slice(0, 40).map(function (d) { return '<tr><td>' + fmtDate(d.data) + '</td><td>' + pillc(CAT[d.cat].label, CAT[d.cat].color) + '</td><td><b>' + esc(d.desc) + '</b></td><td class="r"><b>' + brl.format(d.valor) + '</b></td><td>' + esc(d.obs || '—') + '</td><td><button class="x ed" data-act="editdesp:' + d.id + '" data-keep="1" aria-label="Editar ' + esc(d.desc) + '">' + ic('pencil') + '</button><button class="x" data-act="deldesp:' + d.id + '" data-keep="1" aria-label="Excluir ' + esc(d.desc) + '">' + ic('trash') + '</button></td></tr>'; }).join('') + '</tbody></table>' : '<p class="empty">Nenhuma despesa encontrada</p>';
@@ -1970,26 +1986,26 @@ function renderDesp() {
 /* ---------- RELATÓRIOS ---------- */
 var relPer = 'mensal';
 function renderRel() {
-  var at = ativas(), list, labels, vals, hj = new Date(HOJE + 'T00:00:00');
-  if (relPer === 'semanal') {
+  var atual = anoV === ANO, per = atual ? relPer : 'anual', at = ativas(), list, labels, vals, hj = new Date(HOJE + 'T00:00:00');
+  if (per === 'semanal') {
     var ini0 = addDays(HOJE, -hj.getDay()), fim = addDays(ini0, 6);
     labels = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']; vals = [0, 0, 0, 0, 0, 0, 0];
     list = at.filter(function (r) { var d = primeira(r); return d >= ini0 && d <= fim; });
     list.forEach(function (r) { vals[dayDiff(ini0, primeira(r))] += r.total; });
     document.getElementById('relChartTitle').textContent = 'Receita — Esta semana'; document.getElementById('relTblTitle').textContent = 'Eventos — Esta semana';
-  } else if (relPer === 'mensal') {
+  } else if (per === 'mensal') {
     labels = ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4']; vals = [0, 0, 0, 0]; list = resPeriodo(mesPref(CUR_M));
     list.forEach(function (r) { vals[Math.min(Math.floor((+primeira(r).split('-')[2] - 1) / 7), 3)] += r.total; });
     document.getElementById('relChartTitle').textContent = 'Receita — Este mês'; document.getElementById('relTblTitle').textContent = 'Eventos — Este mês';
   } else {
-    labels = MABR.slice(0, CUR_M); vals = labels.map(function (x, i) { return recMes(i + 1); }); list = resPeriodo(ANO);
-    document.getElementById('relChartTitle').textContent = 'Receita — Este ano'; document.getElementById('relTblTitle').textContent = 'Eventos — Este ano';
+    labels = MABR.slice(0, ultMes()); vals = labels.map(function (x, i) { return recMes(i + 1, anoV); }); list = resPeriodo(anoV);
+    document.getElementById('relChartTitle').textContent = 'Receita — ' + (atual ? 'Este ano' : anoV); document.getElementById('relTblTitle').textContent = 'Eventos — ' + (atual ? 'Este ano' : anoV);
   }
   var tot = previsto(list), rec = recebido(list), tk = list.length ? Math.round(tot / list.length) : 0;
   document.getElementById('relMetrics').innerHTML = [['t-blue', 'cal', 'Eventos', list.length, 'int', ''], ['t-green', 'rec', 'Receita prevista', tot, 'brl0', ''], ['t-green', 'check', 'Receita recebida', rec, 'brl0', 'ok-t'], ['t-violet', 'target', 'Ticket médio', tk, 'brl0', '']].map(function (k) {
     return '<div class="metric"><span class="mi ' + k[0] + '">' + ic(k[1]) + '</span><span class="l">' + k[2] + '</span><b class="' + k[5] + '" data-count="' + k[3] + '" data-fmt="' + k[4] + '">' + FMT[k[4]].format(k[3]) + '</b></div>';
   }).join('');
-  if (relPer === 'anual') areaChart('relChart', labels, [{ name: 'Receita', vals: vals, color: 'var(--c-rec)' }], { key: 'rel' });
+  if (per === 'anual') areaChart('relChart', labels, [{ name: 'Receita', vals: vals, color: 'var(--c-rec)' }], { key: 'rel' + anoV });
   else barChart('relChart', labels, [{ vals: vals, cls: 'b-rec' }], { labelVals: true });
   list = list.slice().sort(function (a, b) { return primeira(a) < primeira(b) ? -1 : 1; });
   document.getElementById('relTbl').innerHTML = list.length ? '<table><thead><tr><th>Data</th><th>Cliente</th><th>Pacote</th><th class="r">Total</th><th class="r">Sinal</th><th>Status pagto</th></tr></thead><tbody>' +
@@ -2924,6 +2940,7 @@ document.getElementById('calNext').onclick = function () { calAnda(1); };
 document.getElementById('clForm').onsubmit = function (e) { e.preventDefault(); var i = document.getElementById('clIn'), t = i.value.trim(); if (!t) { i.focus(); return; } CHECK.push({ id: Date.now(), txt: t, on: false }); i.value = ''; renderCheck(); toast('Tarefa adicionada'); };
 var fm = document.getElementById('finMes');
 fm.innerHTML = '<option value="">Ano inteiro</option>' + MFULL.map(function (m, i) { return '<option value="' + p2(i + 1) + '">' + m + '</option>'; }).join('');
+document.querySelectorAll('.ano-sel').forEach(function (s) { s.onchange = function () { anoV = s.value; dashSel = -1; syncAno(); renderHome(); renderFin(); renderDesp(); renderRel(); countUp(s.closest('.panel') || document.getElementById('v-inicio')); }; });
 fm.onchange = function () { finMes = fm.value; renderFin(); countUp(document.getElementById('p-fin')); };
 
 /* ---------- ocultar valores, tema ---------- */
@@ -2938,7 +2955,11 @@ function setThemeMode(m) { themeMode = m; if (m === 'auto') delete document.docu
 tb.onclick = function () { setThemeMode(isDark() ? 'light' : 'dark'); };
 
 document.getElementById('nav').innerHTML = TABS.map(function (t) { return t[0] === 'bela' ? '<button class="bela-btn" data-t="bela" aria-label="Elo"><span class="navorb"><canvas id="navOrb"></canvas></span>Elo</button>' : '<button data-t="' + t[0] + '">' + ic(t[2]) + t[1] + '</button>'; }).join('');
-function renderAll() { if (!document.getElementById('v-adm').hidden) renderAdm(); renderHome(); renderRes(); renderCal(); renderFin(); renderDesp(); renderRel(); renderRent(); renderMenu(); renderCheck(); renderWa(); stagger(document.getElementById('app')); }
+/* app aberto na virada do dia ou do ano: volta sempre para o ano corrente */
+function viraDia() { var h = isoToday(); if (!LIVE || h === HOJE) return; var y = ANO; HOJE = h; ANO = h.slice(0, 4); CUR_M = +h.slice(5, 7); if (y !== ANO) { anoV = ANO; dashSel = -1; calA = +ANO; calM = CUR_M; } if (AUTH.email) renderAll(); }
+document.addEventListener('visibilitychange', function () { if (!document.hidden) viraDia(); });
+setInterval(viraDia, 60000);
+function renderAll() { syncAno(); if (!document.getElementById('v-adm').hidden) renderAdm(); renderHome(); renderRes(); renderCal(); renderFin(); renderDesp(); renderRel(); renderRent(); renderMenu(); renderCheck(); renderWa(); stagger(document.getElementById('app')); }
 ['renderFin', 'renderDesp', 'renderRel', 'renderRes'].forEach(function (n) { var f = window[n]; window[n] = function () { f.apply(null, arguments); stagger(document.getElementById('app')); }; });
 
 /* ===== ações administrativas ===== */
@@ -3513,21 +3534,21 @@ function loadJsPdf(cb) {
   document.head.appendChild(sc);
 }
 function pdfData(per) {
-  var m0 = per === 'mes' ? CUR_M : 1, pref = per === 'mes' ? mesPref(CUR_M) : ANO;
-  var lista = per === 'mes' ? resPeriodo(pref) : resPeriodo(ANO), dsp = despPeriodo(pref);
+  var um = ultMes(), m0 = per === 'mes' ? CUR_M : 1, pref = per === 'mes' ? mesPref(CUR_M) : anoV, resA = RES.filter(function (r) { return primeira(r).indexOf(anoV) === 0; });
+  var lista = per === 'mes' ? resPeriodo(pref) : resPeriodo(anoV), dsp = despPeriodo(pref);
   var rec = recebido(lista), prev = previsto(lista), arec = aReceber(lista), dtot = sum(dsp.map(function (d) { return d.valor; }));
   var meses = [];
   if (per === 'mes') { for (var wk = 0; wk < 5; wk++) { var din = function (x) { var dd = +x.split('-')[2]; return Math.min(Math.floor((dd - 1) / 7), 4) === wk; }; meses.push({ l: 'Sem ' + (wk + 1), r: previsto(lista.filter(function (r) { return din(primeira(r)); })), d: sum(dsp.filter(function (x) { return din(x.data); }).map(function (x) { return x.valor; })) }); } }
-  else for (var m = m0; m <= CUR_M; m++) meses.push({ l: MABR[m - 1], r: recMes(m), d: despMes(m) });
+  else for (var m = m0; m <= um; m++) meses.push({ l: MABR[m - 1], r: recMes(m, anoV), d: despMes(m, anoV) });
   var cats = Object.keys(CAT).map(function (k) { return { k: k, label: CAT[k].label, color: CAT[k].color, v: sum(dsp.filter(function (d) { return d.cat === k; }).map(function (d) { return d.valor; })) }; }).filter(function (c) { return c.v > 0; }).sort(function (a, b) { return b.v - a.v; });
   var tp = {}; lista.forEach(function (r) { tp[r.tipo] = tp[r.tipo] || { n: 0, v: 0 }; tp[r.tipo].n++; tp[r.tipo].v += r.total; });
   var tipos = Object.keys(tp).map(function (k) { return { k: k, n: tp[k].n, v: tp[k].v }; }).sort(function (a, b) { return b.v - a.v; });
   var cl = {}; lista.forEach(function (r) { cl[r.nome] = (cl[r.nome] || 0) + r.total; });
   var top = Object.keys(cl).map(function (k) { return { k: k, v: cl[k] }; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 5);
   var prox = ativas().filter(function (r) { return primeira(r) >= HOJE; }).sort(function (a, b) { return primeira(a) < primeira(b) ? -1 : 1; }).slice(0, 5);
-  var pend = ativas().filter(function (r) { return r.pagamento === 'pendente' && r.total > r.sinal; }).sort(function (a, b) { return (b.total - b.sinal) - (a.total - a.sinal); }).slice(0, 5);
-  var all = RES.length, conf = RES.filter(function (r) { return r.status === 'confirmada'; }).length, pen = RES.filter(function (r) { return r.status === 'pendente'; }).length, can2 = RES.filter(function (r) { return r.status === 'cancelada'; }).length;
-  return { per: per, titulo: per === 'mes' || CUR_M === 1 ? MFULL[CUR_M - 1] + ' de ' + ANO : 'Janeiro a ' + MFULL[CUR_M - 1].toLowerCase() + ' de ' + ANO, n: lista.length, rec: rec, prev: prev, arec: arec, dtot: dtot, lucro: rec - dtot, tk: lista.length ? prev / lista.length : 0, meses: meses, cats: cats, tipos: tipos, top: top, prox: prox, pend: pend, st: [conf, pen, can2, all] };
+  var pend = resPeriodo(anoV).filter(function (r) { return r.pagamento === 'pendente' && r.total > r.sinal; }).sort(function (a, b) { return (b.total - b.sinal) - (a.total - a.sinal); }).slice(0, 5);
+  var all = resA.length, conf = resA.filter(function (r) { return r.status === 'confirmada'; }).length, pen = resA.filter(function (r) { return r.status === 'pendente'; }).length, can2 = resA.filter(function (r) { return r.status === 'cancelada'; }).length;
+  return { per: per, titulo: per === 'mes' || um === 1 ? MFULL[CUR_M - 1] + ' de ' + anoV : 'Janeiro a ' + MFULL[um - 1].toLowerCase() + ' de ' + anoV, n: lista.length, rec: rec, prev: prev, arec: arec, dtot: dtot, lucro: rec - dtot, tk: lista.length ? prev / lista.length : 0, meses: meses, cats: cats, tipos: tipos, top: top, prox: prox, pend: pend, st: [conf, pen, can2, all] };
 }
 function pdfDraw(D) {
   var W = 1754, H = 1240, SC = 1.5, cv = document.createElement('canvas'); cv.width = W * SC; cv.height = H * SC;
@@ -3607,7 +3628,7 @@ SHEETS.pdf = function () {
   if (!can('relatorios')) return deny();
   PDF.canvas = null;
   showSheet('<div class="grab"></div><h2 id="sheetT">Relatório em PDF</h2><p class="sub" style="margin:-8px 0 12px">Uma página A4 com indicadores, gráficos, agenda e pendências.</p>' +
-    '<div class="seg" id="pdfPer" role="group" aria-label="Período do PDF" style="margin-bottom:14px"><button type="button" data-act="pdfper:ano" data-keep="1" aria-pressed="true">Este ano</button><button type="button" data-act="pdfper:mes" data-keep="1" aria-pressed="false">Este mês</button></div>' +
+    '<div class="seg" id="pdfPer" role="group" aria-label="Período do PDF" style="margin-bottom:14px' + (anoV === ANO ? '' : ';display:none') + '"><button type="button" data-act="pdfper:ano" data-keep="1" aria-pressed="true">Este ano</button><button type="button" data-act="pdfper:mes" data-keep="1" aria-pressed="false">Este mês</button></div>' +
     '<div class="pdfprev" id="pdfPrev"><span class="ld">Montando relatório…</span></div>' +
     '<div class="btns" style="margin-top:16px"><button class="btn out" data-close="1">Fechar</button><button class="btn" id="pdfGo" data-act="pdfdl" data-keep="1" disabled><span data-i="doc"></span>Baixar PDF</button></div>', 'tall');
   hydrate(document.getElementById('sheet')); PDF.per = 'ano'; pdfRender();
@@ -3629,7 +3650,7 @@ ACT.pdfper = function (v) {
 };
 ACT.pdfdl = function () {
   if (!can('relatorios')) return deny(); if (!PDF.canvas || PDF.busy) return; PDF.busy = true;
-  var cv = PDF.canvas, nome = 'relatorio-bela-vista-' + (PDF.per === 'mes' ? ANO + '-' + p2(CUR_M) : ANO) + '.pdf';
+  var cv = PDF.canvas, nome = 'relatorio-bela-vista-' + (PDF.per === 'mes' ? ANO + '-' + p2(CUR_M) : anoV) + '.pdf';
   function fim(ok, msg) { PDF.busy = false; toast(msg); if (ok) logRes('RELATORIO_PDF'); }
   function entrega(blob, fname, okMsg) {
     var viaAnchor = function () { try { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); fim(true, okMsg); } catch (e) { fim(false, 'Não foi possível gerar o arquivo.'); } };
@@ -4001,7 +4022,7 @@ function resetUi() {
   WALOG.length > 200 && (WALOG.length = 200);
   document.getElementById('chat').innerHTML = ''; ask('Quanto faturei esse mês?', true);
   filtro = 'all'; resQ = ''; document.getElementById('resSearch').value = ''; despCat = ''; document.getElementById('despFilter').value = ''; finMes = ''; document.getElementById('finMes').value = '';
-  LOGF = { email: '', ev: '', date: '', disp: '' }; calM = CUR_M; calA = +ANO; dashSel = CUR_M - 1; hidden = false; setEye(); extSort = { col: 'data', dir: -1 }; despSort = { col: 'data', dir: -1 };
+  LOGF = { email: '', ev: '', date: '', disp: '' }; calM = CUR_M; calA = +ANO; anoV = ANO; dashSel = CUR_M - 1; hidden = false; setEye(); extSort = { col: 'data', dir: -1 }; despSort = { col: 'data', dir: -1 };
 }
 function whoName(email) { var t = String(email || '').split('@')[0].split(/[._+\-]/)[0].replace(/[0-9]+$/, ''); return t ? t.charAt(0).toUpperCase() + t.slice(1, 14).toLowerCase() : 'você'; }
 function enterApp(u) {
@@ -4133,7 +4154,6 @@ function rbacUI() {
   document.querySelectorAll('#finSeg button').forEach(function (b) { b.hidden = !can({ fin: 'financeiro', despesas: 'despesas', relatorios: 'relatorios', rent: 'financeiro' }[b.dataset.fin]); });
 }
 
-document.getElementById('balYear').textContent = ANO; document.getElementById('dashYear').textContent = 'Ano ' + ANO; document.getElementById('finAno').innerHTML = '<option value="' + ANO + '">' + ANO + '</option>';
 hydrate(); setEye(); setThemeIco(); renderAll(); belaInit(); renderPub(); MiniFX.stop(); gateShow('public'); go('inicio');
 
 /* =====================================================================
