@@ -1868,23 +1868,24 @@ function renderRes() {
 }
 
 /* ---------- CALENDÁRIO ---------- */
-var calM = CUR_M;
+var calM = CUR_M, calA = +ANO; /* mês e ano mostrados: passa de dezembro para janeiro do ano seguinte e volta */
+function calAnda(n) { calM += n; if (calM > 12) { calM = 1; calA++; } else if (calM < 1) { calM = 12; calA--; } renderCal(n); }
 function renderCal(dir) {
-  document.getElementById('calTitle').textContent = MFULL[calM - 1] + ' ' + ANO;
-  document.getElementById('calPrev').disabled = calM === 1; document.getElementById('calNext').disabled = calM === 12;
-  var first = new Date(+ANO, calM - 1, 1).getDay(), n = new Date(+ANO, calM, 0).getDate();
+  document.getElementById('calTitle').textContent = MFULL[calM - 1] + ' ' + calA;
+  document.getElementById('calPrev').disabled = calA < +ANO - 4 && calM === 1; document.getElementById('calNext').disabled = calA > +ANO + 4 && calM === 12;
+  var first = new Date(calA, calM - 1, 1).getDay(), n = new Date(calA, calM, 0).getDate();
   var h = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map(function (d) { return '<div class="dow">' + d + '</div>'; }).join('');
   for (var i = 0; i < first; i++) h += '<div></div>';
   var at = ativas();
   for (var d = 1; d <= n; d++) {
-    var key = ymd(calM, d), r = at.filter(function (x) { return x.datas.indexOf(key) > -1; })[0], cls = 'd';
+    var key = calA + '-' + p2(calM) + '-' + p2(d), r = at.filter(function (x) { return x.datas.indexOf(key) > -1; })[0], cls = 'd';
     if (r) cls += r.status === 'pendente' ? ' pend' : ' res-day';
     if (key === HOJE) cls += ' today';
     var past = key < HOJE; if (!r) cls += past ? ' past' : ' free';
-    h += '<button type="button" class="' + cls + '" data-day="' + key + '" style="--i:' + d + '"' + (past && !r ? ' disabled' : '') + ' aria-label="' + d + ' de ' + MFULL[calM - 1] + (r ? ', reservado por ' + esc(r.nome) : past ? ', dia passado' : ', livre. Criar reserva') + '">' + d + '</button>';
+    h += '<button type="button" class="' + cls + '" data-day="' + key + '" style="--i:' + d + '"' + (past && !r ? ' disabled' : '') + ' aria-label="' + d + ' de ' + MFULL[calM - 1] + ' de ' + calA + (r ? ', reservado por ' + esc(r.nome) : past ? ', dia passado' : ', livre. Criar reserva') + '">' + d + '</button>';
   }
   document.getElementById('cal').innerHTML = h;
-  var evs = []; at.forEach(function (r) { r.datas.forEach(function (d) { if (d.indexOf(mesPref(calM)) === 0) evs.push({ r: r, d: d }); }); });
+  var evs = []; at.forEach(function (r) { r.datas.forEach(function (d) { if (d.indexOf(calA + '-' + p2(calM)) === 0) evs.push({ r: r, d: d }); }); });
   evs.sort(function (a, b) { return a.d < b.d ? -1 : 1; });
   document.getElementById('evList').innerHTML = evs.map(function (e) {
     return '<div class="row"><span class="datebox ' + (TCOR[e.r.tipo] || 't-gray') + '"><b>' + +e.d.split('-')[2] + '</b><small>' + MABR[calM - 1] + '</small></span><span class="mid"><b>' + esc(e.r.nome) + '</b><small>' + e.r.tipo + ' · ' + (e.d < HOJE ? 'realizado' : e.d === HOJE ? 'hoje' : 'em ' + dayDiff(HOJE, e.d) + ' dias') + '</small></span><span class="end">' + badgeSt(e.r.status) + '</span></div>';
@@ -2918,8 +2919,8 @@ document.addEventListener('submit', function (e) {
 document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-det]')) { e.preventDefault(); openSheet('detalhe', e.target.dataset.det); } });
 document.getElementById('resSort').onchange = function () { renderRes(); stagger(document.getElementById('v-reservas')); };
 document.getElementById('despFilter').onchange = function (e) { despCat = e.target.value; renderDesp(); };
-document.getElementById('calPrev').onclick = function () { if (calM > 1) { calM--; renderCal(-1); } };
-document.getElementById('calNext').onclick = function () { if (calM < 12) { calM++; renderCal(1); } };
+document.getElementById('calPrev').onclick = function () { calAnda(-1); };
+document.getElementById('calNext').onclick = function () { calAnda(1); };
 document.getElementById('clForm').onsubmit = function (e) { e.preventDefault(); var i = document.getElementById('clIn'), t = i.value.trim(); if (!t) { i.focus(); return; } CHECK.push({ id: Date.now(), txt: t, on: false }); i.value = ''; renderCheck(); toast('Tarefa adicionada'); };
 var fm = document.getElementById('finMes');
 fm.innerHTML = '<option value="">Ano inteiro</option>' + MFULL.map(function (m, i) { return '<option value="' + p2(i + 1) + '">' + m + '</option>'; }).join('');
@@ -4000,7 +4001,7 @@ function resetUi() {
   WALOG.length > 200 && (WALOG.length = 200);
   document.getElementById('chat').innerHTML = ''; ask('Quanto faturei esse mês?', true);
   filtro = 'all'; resQ = ''; document.getElementById('resSearch').value = ''; despCat = ''; document.getElementById('despFilter').value = ''; finMes = ''; document.getElementById('finMes').value = '';
-  LOGF = { email: '', ev: '', date: '', disp: '' }; calM = CUR_M; dashSel = CUR_M - 1; hidden = false; setEye(); extSort = { col: 'data', dir: -1 }; despSort = { col: 'data', dir: -1 };
+  LOGF = { email: '', ev: '', date: '', disp: '' }; calM = CUR_M; calA = +ANO; dashSel = CUR_M - 1; hidden = false; setEye(); extSort = { col: 'data', dir: -1 }; despSort = { col: 'data', dir: -1 };
 }
 function whoName(email) { var t = String(email || '').split('@')[0].split(/[._+\-]/)[0].replace(/[0-9]+$/, ''); return t ? t.charAt(0).toUpperCase() + t.slice(1, 14).toLowerCase() : 'você'; }
 function enterApp(u) {
