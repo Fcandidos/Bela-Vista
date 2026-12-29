@@ -155,8 +155,11 @@
         capNode = new AudioWorkletNode(ctx, 'elo-cap');
         capNode.port.onmessage = function (e) { sendFrame(new Int16Array(e.data)); };
         srcNode.connect(capNode); capNode.connect(sink);
-      });
+      }).catch(function () { return captureSimples(); }); /* navegador recusou o módulo: usa o modo antigo */
     }
+    return captureSimples();
+  }
+  function captureSimples() {
     var d = new Downsampler(ctx.sampleRate);
     capNode = ctx.createScriptProcessor(2048, 1, 1);
     capNode.onaudioprocess = function (e) { d.push(e.inputBuffer.getChannelData(0), sendFrame); };
@@ -164,12 +167,20 @@
     return Promise.resolve();
   }
 
-  function micError(e) {
-    var n = e && e.name;
-    if (n === 'NotAllowedError' || n === 'SecurityError') return 'Microfone bloqueado. Libere o acesso ao microfone nas configurações do navegador.';
-    if (n === 'NotFoundError' || n === 'OverconstrainedError') return 'Não encontrei um microfone disponível.';
-    if (n === 'NotReadableError') return 'O microfone está em uso por outro aplicativo.';
-    return 'Não consegui abrir o microfone.';
+  /* diz o motivo real: quem recusou foi o site/navegador ou o sistema do celular */
+  function micError(e, etapa) {
+    var n = e && e.name, cod = ' (código: ' + etapa + ' ' + n + ')';
+    if (etapa === 'mic' && (n === 'NotAllowedError' || n === 'SecurityError')) {
+      var app = /; wv\)|FBAN|FBAV|Instagram|WhatsApp/i.test(navigator.userAgent), q;
+      try { q = navigator.permissions.query({ name: 'microphone' }); } catch (x) { q = Promise.resolve({}); }
+      return q.catch(function () { return {}; }).then(function (p) {
+        if (app) return 'Este navegador interno não libera o microfone. Abra o site direto no Chrome ou no Safari.' + cod;
+        if (p.state === 'granted' || /system/i.test(e.message || '')) return 'O site está liberado, mas o celular não deixa o navegador usar o microfone. Nas configurações do celular, libere o microfone para o navegador.' + cod;
+        return 'Microfone bloqueado. Libere o acesso ao microfone nas configurações do navegador.' + cod;
+      });
+    }
+    var m = n === 'NotFoundError' || n === 'OverconstrainedError' ? 'Não encontrei um microfone disponível.' : n === 'NotReadableError' ? 'O microfone está em uso por outro aplicativo. Feche ligações e gravadores e tente de novo.' : 'Não consegui iniciar o áudio. Toque de novo para tentar.';
+    return Promise.resolve(m + cod);
   }
 
   /* ---------------- ciclo de vida ---------------- */
@@ -209,20 +220,24 @@
     ctx = new AC(); outGain = ctx.createGain(); outGain.gain.value = speakerOn ? 1 : 0; outGain.connect(ctx.destination);
     /* analisador na saída da voz: alimenta as partículas do orbe (mesmo ajuste do Elo) */
     analyser = ctx.createAnalyser(); analyser.fftSize = 128; analyser.smoothingTimeConstant = 0.78; analyser.connect(outGain);
-    var resumed = ctx.resume ? ctx.resume() : Promise.resolve();
-    var mic = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+    var etapa = 'mic', wake = function () { try { var r = ctx.resume && ctx.resume(); return r && r.catch ? r.catch(function () {}) : null; } catch (e) { return null; } };
+    wake(); /* se o celular segurar o áudio agora, tenta de novo depois da permissão */
+    var mic = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }).catch(function (e) {
+      if (e && e.name === 'OverconstrainedError') return navigator.mediaDevices.getUserMedia({ audio: true });
+      throw e;
+    });
 
-    return Promise.all([resumed, mic]).then(function (r) {
-      if (my !== seq) { r[1].getTracks().forEach(function (t) { t.stop(); }); return false; }
-      stream = r[1];
+    return mic.then(function (s) {
+      if (my !== seq) { s.getTracks().forEach(function (t) { t.stop(); }); return false; }
+      stream = s; etapa = 'audio'; wake();
       return startCapture();
     }).then(function () {
       if (my !== seq) return false;
-      return connectSocket(my);
+      etapa = 'conexao'; return connectSocket(my);
     }).catch(function (e) {
       if (my !== seq) return false;
-      if (ui.error) ui.error(e && e.name && /Error$/.test(e.name) ? micError(e) : (e && e.message) || 'Não foi possível iniciar o Elo.', 'start');
-      stop(); return false;
+      stop();
+      return (e && e.name && /Error$/.test(e.name) ? micError(e, etapa) : Promise.resolve((e && e.message) || 'Não foi possível iniciar o Elo.')).then(function (m) { if (ui.error) ui.error(m, 'start'); return false; });
     });
   }
 
