@@ -1,4 +1,0 @@
-google-genai>=1.73.1
-starlette>=0.38.0
-uvicorn[standard]>=0.30.0
-tzdata>=2024.1
