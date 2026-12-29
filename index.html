@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>(function(){try{var ua=navigator.userAgent||"",sm=Math.min(screen.width||0,screen.height||0),mob=/Android|iPhone|iPad|iPod|Mobile|Windows Phone/i.test(ua)||(sm>0&&sm<700);if(!mob)location.replace("site.html"+location.search+location.hash);}catch(e){}})();</script><meta name="theme-color" content="#0b3d27"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><title>Bela Vista — Espaço de Celebrações</title>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.googletagmanager.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' data: blob: https://*.googleapis.com https://*.google-analytics.com https://www.googletagmanager.com https://viacep.com.br https://api.bcb.gov.br https://api.open-meteo.com https://geocoding-api.open-meteo.com https://ipapi.co https://ipwho.is https://api.emailjs.com https://elo.belavista.api.br wss://elo.belavista.api.br; frame-src 'self' https://bela-vista-35500.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>(function(){try{var ua=navigator.userAgent||"",sm=Math.min(screen.width||0,screen.height||0),mob=/Android|iPhone|iPad|iPod|Mobile|Windows Phone/i.test(ua)||(sm>0&&sm<700);if(!mob)location.replace("site.html"+location.search+location.hash);}catch(e){}})();</script><meta name="theme-color" content="#0b3d27"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><title>Bela Vista — Espaço de Celebrações</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -634,11 +634,6 @@ article.res:focus-visible { outline: 2px solid var(--green); outline-offset: 2px
 .pwrap .dpf { flex: 1; width: auto; min-width: 0; min-height: 52px; border-radius: 16px; background: var(--bg); display: flex; align-items: center; justify-content: space-between; } /* o seletor de data não herda o estilo dos botões pequenos (olho da senha) */
 .st.vi { background: var(--violet-soft); color: var(--violet-ink); }
 .filters { display: flex; flex-direction: column; gap: 10px; }
-.mapbox { border-radius: 18px; background: var(--bg); overflow: hidden; }
-.mapbox svg { width: 100%; height: auto; }
-.mlg { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--muted); margin-top: 12px; }
-.mlg span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; background: var(--c-rec); }
-.mlg .m2::before { background: var(--c-pre); } .mlg .m3::before { background: #8b5cf6; } .mlg .m4::before { background: var(--c-desp); }
 .permrow { display: flex; align-items: center; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--line); font-weight: 600; min-height: 48px; }
 .permrow input { width: 22px; height: 22px; accent-color: var(--green); flex: none; }
 .btns { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -1439,7 +1434,7 @@ html:root[data-theme="dark"]:not(.zz) .nav-in { box-shadow: 0 -12px 34px rgba(0,
       <p class="note" id="demoNote">Dados de exemplo, só para demonstrar o layout.</p>
     </section>
 
-    <!-- ADMINISTRAÇÃO (Segurança, Logs, Mapa, Online, Sessões, Usuários) -->
+    <!-- ADMINISTRAÇÃO (Segurança, Logs, Online, Sessões, Usuários) -->
     <section class="view" id="v-adm" hidden>
       <div class="panel" id="admBody"></div>
     </section>
@@ -1497,9 +1492,9 @@ html:root[data-theme="dark"]:not(.zz) .nav-in { box-shadow: 0 -12px 34px rgba(0,
 <script src="rentabilidade.js"></script>
 <script src="elo-voices.js"></script>
 <script src="elo-voice.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" integrity="sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" integrity="sha384-qn4Jh88HhJA8dplNQyGjOh9OGI4izVhrfj/qIFgaKcdgOE06pXqIKGlsCILZcLAC" crossorigin="anonymous"></script>
 <script>
 /* ---------- ícones ---------- */
 var P = {
@@ -1643,16 +1638,11 @@ var RES = [], DESP = [];
 })();
 TIPOS.push('Confraternização', 'Batizado', 'Outro');
 RES.forEach(function (x, i) { x.id = 'VF-' + String(i + 1).padStart(3, '0'); var c = addDays(primeira(x), -40); x.criado = c > HOJE ? HOJE : c; });
-var MODS = [['dashboard', 'Dashboard'], ['reservas', 'Reservas'], ['calendario', 'Calendário'], ['relatorios', 'Relatórios'], ['despesas', 'Despesas'], ['financeiro', 'Financeiro'], ['bela', 'Elo — Assistente'], ['administracao', 'Administração'], ['checklist', 'Checklist'], ['whatsapp', 'WhatsApp'], ['seguranca', 'Segurança'], ['logs', 'Logs'], ['mapa', 'Mapa'], ['online', 'Online'], ['sessoes', 'Sessões'], ['usuarios', 'Usuários']];
+var MODS = [['dashboard', 'Dashboard'], ['reservas', 'Reservas'], ['calendario', 'Calendário'], ['relatorios', 'Relatórios'], ['despesas', 'Despesas'], ['financeiro', 'Financeiro'], ['bela', 'Elo — Assistente'], ['administracao', 'Administração'], ['checklist', 'Checklist'], ['whatsapp', 'WhatsApp'], ['seguranca', 'Segurança'], ['logs', 'Logs'], ['online', 'Online'], ['sessoes', 'Sessões'], ['usuarios', 'Usuários']];
 var ALLM = MODS.map(function (m) { return m[0]; });
 var PERFIS = { operacional: ['Operacional', ['dashboard', 'reservas', 'calendario', 'checklist', 'whatsapp']], financeiro: ['Financeiro', ['dashboard', 'reservas', 'relatorios', 'despesas', 'financeiro', 'bela']], supervisor: ['Supervisor', ['dashboard', 'reservas', 'calendario', 'relatorios', 'despesas', 'financeiro', 'bela']], leitura: ['Só leitura', ['dashboard', 'reservas', 'calendario', 'relatorios']], nenhum: ['Sem acesso', []], total: ['Acesso total', ALLM] };
-var USERS = [
-  { id: 'u1', email: 'robson@exemplo.com', tipo: 'Admin Principal', criado: '12/01/2026', status: 'ativo', perms: null, principal: true, senha: 'bela2026' },
-  { id: 'u2', email: 'atendimento@exemplo.com', tipo: 'Admin Secundário', criado: '03/03/2026', status: 'ativo', perms: PERFIS.operacional[1].slice(), senha: 'atende2026' },
-  { id: 'u3', email: 'financeiro@exemplo.com', tipo: 'Comum', criado: '21/05/2026', status: 'ativo', perms: PERFIS.financeiro[1].slice(), senha: 'financas2026' },
-  { id: 'u4', email: 'estagio@exemplo.com', tipo: 'Comum', criado: '02/09/2026', status: 'inativo', perms: PERFIS.leitura[1].slice(), senha: 'estagio2026' }
-];
-var CITY = { 'Uberlândia, MG': [-18.92, -48.28], 'São Paulo, SP': [-23.55, -46.63], 'Belo Horizonte, MG': [-19.92, -43.94], 'Goiânia, GO': [-16.68, -49.25] };
+var USERS = [];
+
 var LOGS = [
   { ts: '2026-10-14 08:12', ev: 'LOGIN_OK', email: 'robson@exemplo.com', loc: 'Uberlândia, MG', disp: 'Mobile', ip: '189.40.xx.12' },
   { ts: '2026-10-14 07:55', ev: 'NOVA_SESSAO', email: 'atendimento@exemplo.com', loc: 'Uberlândia, MG', disp: 'Desktop', ip: '189.40.xx.77' },
@@ -1842,7 +1832,7 @@ function renderHome() {
   at.forEach(function (r) { r.datas.forEach(function (d) { if (d >= HOJE && d <= lim) ev.push({ r: r, d: d }); }); });
   ev.sort(function (a, b) { return a.d < b.d ? -1 : 1; });
   document.getElementById('dashProx').innerHTML = ev.slice(0, 6).map(function (e) {
-    return '<div class="row"><span class="datebox ' + (TCOR[e.r.tipo] || 't-gray') + '"><b>' + +e.d.split('-')[2] + '</b><small>' + MABR[+e.d.split('-')[1] - 1] + '</small></span><span class="mid"><b>' + esc(e.r.nome) + '</b><small>' + e.r.tipo + ' · em ' + dayDiff(HOJE, e.d) + ' dias</small></span><span class="end">' + badgePg(e.r.pagamento) + '</span></div>';
+    return '<div class="row"><span class="datebox ' + (TCOR[e.r.tipo] || 't-gray') + '"><b>' + +e.d.split('-')[2] + '</b><small>' + MABR[+e.d.split('-')[1] - 1] + '</small></span><span class="mid"><b>' + esc(e.r.nome) + '</b><small>' + esc(e.r.tipo) + ' · em ' + dayDiff(HOJE, e.d) + ' dias</small></span><span class="end">' + badgePg(e.r.pagamento) + '</span></div>';
   }).join('') || '<p class="empty">Nenhum evento nos próximos 60 dias</p>';
   document.getElementById('dashPend').innerHTML = pendentes.slice().sort(function (a, b) { return primeira(a) < primeira(b) ? -1 : 1; }).slice(0, 5).map(function (r) {
     return '<div class="row"><span class="logo ' + (TCOR[r.tipo] || 't-gray') + '" style="width:44px;height:44px;border-radius:14px;font-size:15px">' + ini(r.nome) + '</span><span class="mid"><b>' + esc(r.nome) + '</b><small>' + dia(r) + ' · sinal ' + brl0.format(r.sinal) + '</small></span><span class="end"><b class="warn-t">' + brl0.format(r.total - r.sinal) + '</b><small>saldo</small></span></div>';
@@ -1998,11 +1988,11 @@ function renderRel() {
   else barChart('relChart', labels, [{ vals: vals, cls: 'b-rec' }], { labelVals: true });
   list = list.slice().sort(function (a, b) { return primeira(a) < primeira(b) ? -1 : 1; });
   document.getElementById('relTbl').innerHTML = list.length ? '<table><thead><tr><th>Data</th><th>Cliente</th><th>Pacote</th><th class="r">Total</th><th class="r">Sinal</th><th>Status pagto</th></tr></thead><tbody>' +
-    list.map(function (r) { return '<tr><td>' + fmtDate(primeira(r)) + '</td><td><b>' + esc(r.nome) + '</b></td><td>' + r.tipo + '</td><td class="r">' + brl.format(r.total) + '</td><td class="r">' + brl.format(r.sinal) + '</td><td>' + badgePg(r.pagamento) + '</td></tr>'; }).join('') + '</tbody></table>' : '<p class="empty">Nenhum evento no período</p>';
+    list.map(function (r) { return '<tr><td>' + fmtDate(primeira(r)) + '</td><td><b>' + esc(r.nome) + '</b></td><td>' + esc(r.tipo) + '</td><td class="r">' + brl.format(r.total) + '</td><td class="r">' + brl.format(r.sinal) + '</td><td>' + badgePg(r.pagamento) + '</td></tr>'; }).join('') + '</tbody></table>' : '<p class="empty">Nenhum evento no período</p>';
 }
 
 /* ---------- MAIS / CHECKLIST / WHATSAPP ---------- */
-var MENU = [['cal', 't-blue', 'Calendário', 'Ocupação do espaço no mês', 'agenda'], ['check', 't-green', 'Checklist', 'Tarefas operacionais recorrentes', 'checklist'], ['chat', 't-violet', 'WhatsApp', 'Retorno de clientes e mensagens', 'whatsapp'], ['shield', 't-green', 'Segurança', 'Auditoria, senha e proteções', 'seguranca'], ['log', 't-blue', 'Logs de acesso', 'Todos os eventos de login', 'logs'], ['map', 't-amber', 'Mapa de acessos', 'De onde o sistema foi acessado', 'mapa'], ['online', 't-green', 'Usuários online', 'Quem está no sistema agora', 'online'], ['link', 't-violet', 'Sessões', 'Sessões simultâneas por usuário', 'sessoes'], ['users', 't-pink', 'Usuários', 'Acessos e permissões por módulo', 'usuarios']];
+var MENU = [['cal', 't-blue', 'Calendário', 'Ocupação do espaço no mês', 'agenda'], ['check', 't-green', 'Checklist', 'Tarefas operacionais recorrentes', 'checklist'], ['chat', 't-violet', 'WhatsApp', 'Retorno de clientes e mensagens', 'whatsapp'], ['shield', 't-green', 'Segurança', 'Auditoria, senha e proteções', 'seguranca'], ['log', 't-blue', 'Logs de acesso', 'Todos os eventos de login', 'logs'], ['online', 't-green', 'Usuários online', 'Quem está no sistema agora', 'online'], ['link', 't-violet', 'Sessões', 'Sessões simultâneas por usuário', 'sessoes'], ['users', 't-pink', 'Usuários', 'Acessos e permissões por módulo', 'usuarios']];
 function renderCheck() {
   document.getElementById('clItems').innerHTML = CHECK.map(function (t) { return '<div class="task" data-on="' + (t.on ? 1 : 0) + '"><button class="chk" data-ck="' + t.id + '" role="checkbox" aria-checked="' + t.on + '" aria-label="' + esc(t.txt) + '">' + ic('check') + '</button><span class="tx">' + esc(t.txt) + '</span><button class="x" data-ckdel="' + t.id + '" aria-label="Remover tarefa">' + ic('x') + '</button></div>'; }).join('') || '<p class="empty">Nenhuma tarefa</p>';
   var d = CHECK.filter(function (t) { return t.on; }).length, n = CHECK.length, p = n ? Math.round(d / n * 100) : 0;
@@ -2285,12 +2275,7 @@ var ELO_TOOLS = {
     var on = SESS.filter(function (x) { return x.ping <= 30 && x.st !== 'offline'; });
     EloCards.show(function () { return EloCards.info({ kicker: 'SESSÕES', tag: on.length + ' online', titulo: 'Quem está no sistema', destaque: String(on.length), legenda: 'sessões ativas agora', itens: SESS.slice(0, 8).map(function (x) { return [x.u.split('@')[0] + ' · ' + x.disp, x.ping <= 30 ? 'online' : 'inativo há ' + x.ping + ' min']; }) }); });
     return { online_agora: on.length, sessoes: SESS.map(function (x) { return { usuario: x.u, dispositivo: x.disp, local: x.loc, minutos_sem_atividade: x.ping }; }), aviso: 'O card já está na tela. Fale só o resumo.' };
-  },
-  ver_mapa_acessos: function () {
-    if (!can('mapa')) return { erro: 'Você não tem permissão para ver o mapa de acessos.' };
-    var c = {}; LOGS.forEach(function (x) { c[x.loc] = (c[x.loc] || 0) + 1; }); var l = Object.keys(c).sort(function (x, y) { return c[y] - c[x]; });
-    EloCards.show(function () { return EloCards.info({ kicker: 'MAPA DE ACESSOS', tag: l.length + ' locais', titulo: 'De onde o sistema foi acessado', destaque: '', itens: l.slice(0, 8).map(function (k) { return [k, c[k] + (c[k] === 1 ? ' acesso' : ' acessos')]; }) }); });
-    return { locais: l.map(function (k) { return { local: k, acessos: c[k] }; }), aviso: 'O card já está na tela. Fale só o resumo.' };
+
   },
   abrir_tela: function (a) {
     var m = { inicio: 'inicio', reservas: 'reservas', calendario: 'agenda', agenda: 'agenda', financeiro: 'financeiro', checklist: 'checklist', whatsapp: 'whatsapp', administracao: 'adm', mais: 'mais' }, id = m[norm(String(a.tela || ''))];
@@ -2798,7 +2783,7 @@ document.addEventListener('keydown', function (e) {
 });
 
 /* ---------- administração ---------- */
-var admSub = 'seguranca', LOGF = { email: '', ev: '', date: '', disp: '' }, mapEv = '';
+var admSub = 'seguranca', LOGF = { email: '', ev: '', date: '', disp: '' };
 var EVB = { LOGIN_OK: 'ok', LOGIN_ERRO: 'ca', LOGOUT: 'vi', INATIVIDADE: 'pe', NOVA_SESSAO: 'in', SESSAO_ENCERRADA: 'vi' };
 var EVC = { LOGIN_OK: '#1fb255', LOGIN_ERRO: '#e5484d', LOGOUT: '#8b5cf6', INATIVIDADE: '#f59e0b' };
 function ringSVG(pct) { var C = 2 * Math.PI * 34; return '<div class="ring"><svg viewBox="0 0 84 84" width="84" height="84"><circle cx="42" cy="42" r="34" fill="none" stroke="var(--green-soft)" stroke-width="9"/><circle cx="42" cy="42" r="34" fill="none" stroke="var(--green)" stroke-width="9" stroke-linecap="round" style="--c:' + C.toFixed(1) + '" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - pct / 100)).toFixed(1) + '"/></svg><b data-count="' + pct + '" data-fmt="pct">' + pct + '%</b></div>'; }
@@ -2814,16 +2799,6 @@ function logsRes() {
   var m = '<div class="mgrid">' + mHTML('t-blue', 'log', 'Total de eventos', l.length, 'no filtro', 'int') + mHTML('t-green', 'check', 'Logins OK', l.filter(function (x) { return x.ev === 'LOGIN_OK'; }).length, 'acessos', 'int', 'ok-t') + mHTML('t-red', 'alert', 'Erros de login', l.filter(function (x) { return x.ev === 'LOGIN_ERRO'; }).length, 'tentativas', 'int', 'err-t') + mHTML('t-violet', 'chat', 'Acessos mobile', l.filter(function (x) { return x.disp === 'Mobile'; }).length, 'celular', 'int') + '</div>';
   var t = l.length ? '<div class="card"><div class="tbl"><table><thead><tr><th>Data/Hora</th><th>Evento</th><th>E-mail</th><th>Localização</th><th>Dispositivo</th><th>IP</th></tr></thead><tbody>' + l.map(function (x) { return '<tr><td>' + x.ts.slice(8, 10) + '/' + x.ts.slice(5, 7) + ' ' + x.ts.slice(11) + '</td><td><span class="st ' + EVB[x.ev] + '">' + x.ev + '</span></td><td>' + esc(x.email) + '</td><td>' + x.loc + '</td><td>' + x.disp + '</td><td>' + x.ip + '</td></tr>'; }).join('') + '</tbody></table></div><p class="hint">Deslize a tabela para o lado para ver todas as colunas.</p></div>' : '<div class="card"><p class="empty">Nenhum evento encontrado</p></div>';
   return m + t;
-}
-function mapRes() {
-  var l = LOGS.filter(function (x) { return EVC[x.ev] && (!mapEv || x.ev === mapEv); });
-  var pts = l.map(function (x, i) { var c = CITY[x.loc] || [-15, -50]; return { x: (c[1] + 74) / 40 * 320 + ((i * 7) % 11 - 5), y: (5 - c[0]) / 39 * 320 + ((i * 5) % 9 - 4), ev: x.ev, i: i, loc: x.loc }; });
-  var cities = Object.keys(CITY).map(function (k) { var c = CITY[k]; return '<text x="' + ((c[1] + 74) / 40 * 320 + 10) + '" y="' + ((5 - c[0]) / 39 * 320 + 4) + '" font-size="9" font-weight="700" fill="var(--muted)">' + k.split(',')[0] + '</text>'; }).join('');
-  var svg = '<div class="mapbox"><svg viewBox="0 0 320 320" role="img" aria-label="Pontos de acesso no mapa do Brasil"><defs><pattern id="dp" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="var(--line)"/></pattern></defs><rect width="320" height="320" fill="url(#dp)"/>' + cities +
-    pts.map(function (p) { return '<g class="pin" style="--i:' + p.i + '">' + (p.i === 0 ? '<circle class="pulse" cx="' + p.x + '" cy="' + p.y + '" r="8" fill="none" stroke="' + EVC[p.ev] + '" stroke-width="2"/>' : '') + '<circle cx="' + p.x + '" cy="' + p.y + '" r="6" fill="' + EVC[p.ev] + '" stroke="' + (p.i === 0 ? '#fff' : 'var(--card)') + '" stroke-width="2"/></g>'; }).join('') + '</svg></div>' +
-    '<div class="mlg"><span>Login OK</span><span class="m2">Login erro</span><span class="m3">Logout</span><span class="m4">Inatividade</span></div><p class="hint">Ilustração dos pontos de acesso. O mapa interativo com GPS preciso fica no site completo. Borda branca = acesso mais recente.</p>';
-  var list = '<div class="list" style="margin-top:12px">' + l.slice(0, 6).map(function (x) { return '<div class="row"><span class="logo" style="width:44px;height:44px;border-radius:14px;background:' + EVC[x.ev] + '22;color:' + EVC[x.ev] + '">' + ic('map') + '</span><span class="mid"><b>' + esc(x.email) + '</b><small>' + x.loc + ' · ' + x.disp + '</small></span><span class="end"><span class="st ' + EVB[x.ev] + '">' + x.ev.replace('_', ' ') + '</span><small>' + x.ts.slice(8, 10) + '/' + x.ts.slice(5, 7) + ' ' + x.ts.slice(11) + '</small></span></div>'; }).join('') + '</div>';
-  return svg + list;
 }
 function sessInfo() {
   var at = AUTH.at || Date.now(), left = Math.max(0, 8 * 3600000 - (Date.now() - at)), d = new Date(at);
@@ -2846,11 +2821,7 @@ var PAGES = {
       '<div class="filters"><div class="searchbar"><span>' + ic('search') + '</span><label for="logEmail" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Filtrar por e-mail</label><input id="logEmail" type="search" maxlength="60" placeholder="Filtrar por e-mail…" value="' + esc(LOGF.email) + '" autocomplete="off"></div>' +
       '<div class="selrow"><select class="sel" id="logEv" aria-label="Evento"><option value="">Todos os eventos</option>' + Object.keys(EVB).map(function (k) { return '<option' + (LOGF.ev === k ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select><select class="sel" id="logDisp" aria-label="Dispositivo"><option value="">Todos os dispositivos</option>' + ['Desktop', 'Mobile', 'Tablet'].map(function (k) { return '<option' + (LOGF.disp === k ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></div>' +
       '<div class="fld" style="margin:0"><label for="logDate" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Data</label><input id="logDate" type="date" value="' + LOGF.date + '" style="font:inherit;font-size:16px;padding:0 14px;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);width:100%"></div></div><div id="logRes" style="display:flex;flex-direction:column;gap:20px">' + logsRes() + '</div>';
-  },
-  mapa: function () {
-    return head('Mapa de acessos', 'Últimos acessos por localização') + '<div class="btns"><button class="btn ghost" data-act="refresh" data-keep="1">Atualizar</button><button class="btn danger" data-clearlogs="1" data-keep="1">Limpar todos</button></div>' +
-      '<div class="selrow"><select class="sel" id="mapEv" aria-label="Filtrar evento"><option value="">Todos os eventos</option>' + ['LOGIN_OK', 'LOGOUT', 'INATIVIDADE'].map(function (k) { return '<option' + (mapEv === k ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></div>' +
-      '<div class="card" id="mapRes">' + mapRes() + '</div>';
+
   },
   online: function () {
     var on = SESS.filter(function (x) { return x.ping < 120; }), hoje = LOGS.filter(function (x) { return x.ev === 'LOGIN_OK' && x.ts.slice(0, 10) === HOJE; }).length;
@@ -2930,7 +2901,7 @@ document.addEventListener('change', function (e) {
   if (id === 'logEv') { LOGF.ev = e.target.value; setRes('logRes', logsRes()); }
   else if (id === 'logDisp') { LOGF.disp = e.target.value; setRes('logRes', logsRes()); }
   else if (id === 'logDate') { LOGF.date = e.target.value; setRes('logRes', logsRes()); }
-  else if (id === 'mapEv') { mapEv = e.target.value; setRes('mapRes', mapRes()); }
+
 });
 document.addEventListener('submit', function (e) {
   if (e.target.id !== 'pwForm') return;
@@ -3532,7 +3503,7 @@ ACT.contratodl = function (id) {
 var PDF = { canvas: null, per: 'ano', busy: false };
 function loadJsPdf(cb) {
   if (window.jspdf && window.jspdf.jsPDF) return cb(true);
-  var sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+  var sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; sc.integrity = 'sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk'; sc.crossOrigin = 'anonymous';
   sc.onload = function () { cb(!!(window.jspdf && window.jspdf.jsPDF)); }; sc.onerror = function () { cb(false); };
   document.head.appendChild(sc);
 }
@@ -4025,7 +3996,7 @@ function resetUi() {
   WALOG.length > 200 && (WALOG.length = 200);
   document.getElementById('chat').innerHTML = ''; ask('Quanto faturei esse mês?', true);
   filtro = 'all'; resQ = ''; document.getElementById('resSearch').value = ''; despCat = ''; document.getElementById('despFilter').value = ''; finMes = ''; document.getElementById('finMes').value = '';
-  LOGF = { email: '', ev: '', date: '', disp: '' }; mapEv = ''; calM = CUR_M; dashSel = CUR_M - 1; hidden = false; setEye(); extSort = { col: 'data', dir: -1 }; despSort = { col: 'data', dir: -1 };
+  LOGF = { email: '', ev: '', date: '', disp: '' }; calM = CUR_M; dashSel = CUR_M - 1; hidden = false; setEye(); extSort = { col: 'data', dir: -1 }; despSort = { col: 'data', dir: -1 };
 }
 function whoName(email) { var t = String(email || '').split('@')[0].split(/[._+\-]/)[0].replace(/[0-9]+$/, ''); return t ? t.charAt(0).toUpperCase() + t.slice(1, 14).toLowerCase() : 'você'; }
 function enterApp(u) {
@@ -4321,7 +4292,10 @@ if (LIVE) (function () {
   ACT.togglu = function (id) {
     var u = USERS.filter(function (x) { return x.id === id; })[0]; if (!u || !isAdmin() || u.principal || u.email === AUTH.email) return deny();
     var why = liveWhy(); if (why) { toast(why); return; }
-    liveWrite(LV.db.collection('usuarios').doc(u.id).update({ status: u.status === 'ativo' ? 'inativo' : 'ativo' }), null, null, function () { togguRaw(id); }, 'A alteração');
+    if (!u.uid) { toast('Usuário sem vínculo de acesso.'); return; }
+    var novoSt = u.status === 'ativo' ? 'inativo' : 'ativo', lote = LV.db.batch();
+    lote.update(LV.db.collection('usuarios').doc(u.id), { status: novoSt }); lote.set(LV.db.collection('equipe').doc(u.uid), { ativo: novoSt === 'ativo' }, { merge: true });
+    liveWrite(lote.commit(), null, null, function () { togguRaw(id); }, 'A alteração');
   };
   ACT.saveperm = function (email) {
     var u = findUser(email); if (!u || !isAdmin() || u.principal || u.email === AUTH.email) return deny();
@@ -4436,14 +4410,14 @@ if (LIVE) (function () {
   function brDate(v) { v = iso10(v); return v ? v.slice(8, 10) + '/' + v.slice(5, 7) + '/' + v.slice(0, 4) : '—'; }
   function mapUser(id, d) {
     var em = String(d.email || '').toLowerCase(), principal = em === ADMIN_EMAIL;
-    return { id: id, email: em, tipo: principal ? 'Admin Principal' : (d.tipo === 'admin' ? 'Admin Secundário' : 'Comum'), criado: brDate(d.criadoEm), status: d.status === 'inativo' ? 'inativo' : 'ativo', perms: principal ? null : (Array.isArray(d.permissoes) ? d.permissoes.slice() : ALLM.slice()), principal: principal, senha: '' };
+    return { id: id, uid: String(d.uid || ''), email: em, tipo: principal ? 'Admin Principal' : (d.tipo === 'admin' ? 'Admin Secundário' : 'Comum'), criado: brDate(d.criadoEm), status: d.status === 'inativo' ? 'inativo' : 'ativo', perms: principal ? null : (Array.isArray(d.permissoes) ? d.permissoes.slice() : ALLM.slice()), principal: principal, senha: '' };
   }
   function pad2(n) { return n < 10 ? '0' + n : '' + n; }
   function isoLocal(v) { var t = new Date(v); if (isNaN(t.getTime())) return '—'; return t.getFullYear() + '-' + pad2(t.getMonth() + 1) + '-' + pad2(t.getDate()) + ' ' + pad2(t.getHours()) + ':' + pad2(t.getMinutes()); }
   function devLabel(v) { v = String(v || '').toLowerCase(); return /tablet/.test(v) ? 'Tablet' : /mobile|celular|phone/.test(v) ? 'Mobile' : v ? 'Desktop' : 'Desktop'; }
   function mapLog(d) {
     var loc = [d.cidade, d.regiao].filter(function (x) { return x && x !== 'null'; }).join(', ') || 'Local desconhecido';
-    if (!CITY[loc] && d.latitude != null && d.longitude != null && isFinite(+d.latitude) && isFinite(+d.longitude)) CITY[loc] = [+d.latitude, +d.longitude];
+
     return { ts: isoLocal(d.data_hora_iso), ev: String(d.tipo_evento || 'EVENTO').slice(0, 40), email: String(d.usuario_email || '—').toLowerCase(), loc: loc, disp: devLabel(d.tipo_dispositivo), ip: String(d.ip_usuario || '—') };
   }
   function mapSess(d, docId) {
@@ -4483,7 +4457,7 @@ if (LIVE) (function () {
     }, function () {});
   }
   function loadAdminLists() {
-    if (can('logs') || can('mapa') || can('seguranca')) {
+    if (can('logs') || can('seguranca')) {
       LV.db.collection('logs_acesso').orderBy('data_hora_iso', 'desc').limit(200).get().then(function (snap) { LOGS.length = 0; snap.docs.forEach(function (d) { LOGS.push(mapLog(d.data())); }); if (AUTH.email && curView === 'adm') renderAdm(); }, function () {});
     }
     if (can('sessoes') || can('online')) {
@@ -4492,6 +4466,26 @@ if (LIVE) (function () {
     if (can('usuarios')) {
       LV.db.collection('usuarios').get().then(function (snap) { var me = curUser(); USERS.length = 0; snap.docs.forEach(function (d) { USERS.push(mapUser(d.id, d.data())); }); if (me && !findUser(me.email)) USERS.unshift(me); if (AUTH.email && curView === 'adm') renderAdm(); }, function () {});
     }
+  }
+  // Segurança: texto que vem do banco nunca vira código na tela (troca < > " ' ` e entidades por sinais parecidos)
+  function limpaBanco(v) {
+    if (typeof v === 'string') return v.replace(/</g, '‹').replace(/>/g, '›').replace(/"/g, '”').replace(/'/g, '’').replace(/`/g, '´').replace(/&(?=#|\w+;)/g, '＆');
+    if (Array.isArray(v)) return v.map(limpaBanco);
+    if (v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype) { var o = {}; Object.keys(v).forEach(function (k) { o[limpaBanco(k)] = limpaBanco(v[k]); }); return o; }
+    return v;
+  }
+  try {
+    ['DocumentSnapshot', 'QueryDocumentSnapshot'].forEach(function (n) {
+      var c = firebase.firestore[n]; if (!c || !Object.prototype.hasOwnProperty.call(c.prototype, 'data')) return;
+      var d = c.prototype.data; c.prototype.data = function () { return limpaBanco(d.apply(this, arguments)); };
+    });
+  } catch (e) { console.warn('limpaBanco', e); }
+  // Calendário público: um único registro só com as datas ocupadas de hoje em diante, sem nenhum dado de cliente
+  function publicaAgenda(db, lista) {
+    var hj = new Date(), h = hj.getFullYear() + '-' + String(hj.getMonth() + 1).padStart(2, '0') + '-' + String(hj.getDate()).padStart(2, '0'), s = {};
+    lista.forEach(function (r) { if (r.status === 'cancelada') return; (Array.isArray(r.datas) && r.datas.length ? r.datas : [r.data]).forEach(function (d) { d = String(d || '').slice(0, 10); if (/^\d{4}-\d{2}-\d{2}$/.test(d) && d >= h) s[d] = 1; }); });
+    var datas = Object.keys(s).sort(), k = JSON.stringify(datas); if (window._agendaPub === k) return; window._agendaPub = k;
+    db.collection('publico').doc('agenda').set({ datas: datas, atualizado: new Date().toISOString() }).catch(function () { window._agendaPub = null; });
   }
   function loadProfile(email) {
     var q = function (e) { return LV.db.collection('usuarios').where('email', '==', e).limit(1).get(); };
@@ -4505,9 +4499,10 @@ if (LIVE) (function () {
     stopPublic(); LV.pub = 'loading'; renderPubCal();
     if (!fbReady()) { LV.pub = 'fail'; renderPubCal(); return; }
     try {
-      LV.pubUn = LV.db.collection('reservas').onSnapshot(function (snap) {
+      LV.pubUn = LV.db.collection('publico').doc('agenda').onSnapshot(function (doc) {
         if (AUTH.email) return;
-        var next = []; snap.docs.forEach(function (doc) { var m = mapRes(doc.id, doc.data()); if (m) next.push({ id: m._doc, _doc: m._doc, nome: '', tipo: '', datas: m.datas, total: 0, sinal: 0, pagamento: 'pago', status: m.status, tel: '', email: '', optin: false, criado: '' }); });
+        if (!doc.exists) { LV.pub = 'fail'; renderPubCal(); return; }
+        var ds = Array.isArray(doc.data().datas) ? doc.data().datas : [], next = ds.length ? [{ id: 'pub', _doc: 'pub', nome: '', tipo: '', datas: ds, total: 0, sinal: 0, pagamento: 'pago', status: 'confirmada', tel: '', email: '', optin: false, criado: '' }] : [];
         RES.length = 0; Array.prototype.push.apply(RES, next); LV.pub = 'ok'; renderPubCal();
       }, function () { LV.pub = 'fail'; renderPubCal(); });
     } catch (e) { LV.pub = 'fail'; renderPubCal(); }
@@ -4527,7 +4522,7 @@ if (LIVE) (function () {
     var me = pf ? mapUser(pf.id, pf.data) : mapUser('principal', { email: email, tipo: 'admin', status: 'ativo', permissoes: null });
     me.email = email; USERS.length = 0; USERS.push(me);
     try { localStorage.setItem(KEY_AT, String(Date.now())); } catch (e) {}
-    if (!LV.started) { LV.started = true; listen('reservas', mapRes, RES); listen('despesas', mapDesp, DESP); loadChecklist(); }
+    if (!LV.started) { LV.started = true; listen('reservas', mapRes, RES, function () { if (AUTH.email) publicaAgenda(LV.db, RES); }); listen('despesas', mapDesp, DESP); loadChecklist(); }
     window.__noIntro = !!silent; enterApp(me); window.__noIntro = false;
     setTimeout(loadAdminLists, 600);
   }

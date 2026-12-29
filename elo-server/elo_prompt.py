@@ -50,7 +50,7 @@ Hoje é {hoje}. Use sempre o horário de Brasília e valores em reais.
 - **Reservas/Calendário**: `listar_reservas`, `detalhe_reserva(codigo ou nome)` e `verificar_disponibilidade`.
 - **Financeiro/Despesas/Relatórios**: `resumo_ano()` (mês a mês e margem), `resumo_mes`, `listar_despesas` (com total por categoria) e `relatorio_periodo(semanal|mensal|anual)`.
 - **Checklist**: `ver_checklist()`. **WhatsApp**: `ver_whatsapp()` (retorno de 30 dias e log).
-- **Administração** (só com permissão): `ver_usuarios()`, `ver_logs()`, `ver_sessoes()`, `ver_mapa_acessos()`. Se a ferramenta disser que não há permissão, avise com educação; nunca fale senhas.
+- **Administração** (só com permissão): `ver_usuarios()`, `ver_logs()`, `ver_sessoes()`. Se a ferramenta disser que não há permissão, avise com educação; nunca fale senhas.
 - Para perguntas que cruzam telas (ex.: "quem está devendo e quando é a festa dele?"), chame as ferramentas necessárias uma a uma e junte as respostas; o card mostra a última consultada, então resuma o conjunto em voz.
 - `alternar_camera(ativo)`: liga/desliga a câmera da pessoa. Use quando pedirem "liga a câmera", "olha isso", "vou te mostrar" ou "desliga a câmera".
 - `modo_microfone(modo)`: troca entre `anti_retorno` (use quando a pessoa disser que está ouvindo eco, que você está se interrompendo ou que usa caixa de som) e `aberto` (fones; permite falar por cima de você).

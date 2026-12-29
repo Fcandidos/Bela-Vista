@@ -115,6 +115,21 @@ async def verify_firebase_token(id_token: str) -> dict[str, Any] | None:
         return None
 
 
+async def usuario_liberado(uid: str, id_token: str) -> bool:
+    """Só atende quem tem ficha ativa em equipe/{uid}, lida com o próprio login da pessoa. Na dúvida, nega."""
+    url = f"https://firestore.googleapis.com/v1/projects/{FIREBASE_PROJECT_ID}/databases/(default)/documents/equipe/{uid}"
+
+    def _ler() -> bool:
+        req = urllib.request.Request(url, headers={"Authorization": f"Bearer {id_token}"})
+        try:
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                return json.loads(resp.read()).get("fields", {}).get("ativo", {}).get("booleanValue") is True
+        except Exception:
+            return False
+
+    return await asyncio.to_thread(_ler)
+
+
 def origin_ok(ws: WebSocket) -> bool:
     origin = (ws.headers.get("origin") or "").rstrip("/")
     if origin in ALLOWED_ORIGINS:
@@ -176,6 +191,10 @@ async def live_endpoint(ws: WebSocket) -> None:
     user = await verify_firebase_token(first.get("idToken", "")) if first.get("type") == "auth" else None
     if not user or (ALLOWED_EMAILS and user["email"] not in ALLOWED_EMAILS):
         await safe_send(ws, {"type": "error", "code": "unauthorized", "message": "Sessão inválida ou sem permissão. Entre de novo no aplicativo."})
+        await ws.close(code=1008)
+        return
+    if not await usuario_liberado(user["uid"], first.get("idToken", "")):
+        await safe_send(ws, {"type": "error", "code": "unauthorized", "message": "Usuário sem acesso. Fale com o administrador."})
         await ws.close(code=1008)
         return
     if not GEMINI_API_KEY:

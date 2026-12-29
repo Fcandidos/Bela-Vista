@@ -4,10 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <!-- Security Headers -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.googletagmanager.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' data: blob: https://*.googleapis.com https://*.google-analytics.com https://www.googletagmanager.com https://viacep.com.br https://api.bcb.gov.br https://api.open-meteo.com https://geocoding-api.open-meteo.com https://ipapi.co https://ipwho.is https://api.emailjs.com https://elo.belavista.api.br wss://elo.belavista.api.br; frame-src 'self' https://bela-vista-35500.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta http-equiv="X-Frame-Options" content="SAMEORIGIN">
 <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
-<meta http-equiv="Permissions-Policy" content="microphone=(self), camera=(), geolocation=(self)">
+<meta http-equiv="Permissions-Policy" content="microphone=(self), camera=(), geolocation=()">
 <title>Bela Vista — Sistema de Reservas</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -473,13 +474,7 @@ input,select,textarea,button{font-family:inherit;}
 .adm-sub-content { display: none; }
 .adm-sub-content.active { display: block; }
 
-/* ============================================================ LEAFLET MAP FIX */
-.leaflet-container { z-index: 1; }
-.leaflet-pane, .leaflet-tile, .leaflet-marker-icon, .leaflet-marker-shadow,
-.leaflet-tile-container, .leaflet-pane > svg, .leaflet-pane > canvas,
-.leaflet-zoom-box, .leaflet-image-layer, .leaflet-layer { z-index: auto; }
-.leaflet-top, .leaflet-bottom { z-index: 2; }
-.leaflet-popup { z-index: 3; }
+
 
 /* Online pulse dot */
 @keyframes pulse-green { 0%,100%{box-shadow:0 0 0 0 rgba(0,255,136,0.7);}70%{box-shadow:0 0 0 6px rgba(0,255,136,0);} }
@@ -2851,7 +2846,6 @@ select option{background:#060d14;color:#e8f4ff;}
         <button class="adm-sub-btn" onclick="goSubTab('whatsapp')">📲 WhatsApp</button>
         <button class="adm-sub-btn" onclick="goSubTab('seguranca')">🔐 Segurança</button>
         <button class="adm-sub-btn" onclick="goSubTab('logs')">📜 Logs</button>
-        <button class="adm-sub-btn" onclick="goSubTab('mapa')">🗺️ Mapa</button>
         <button class="adm-sub-btn" onclick="goSubTab('online')">🟢 Online</button>
         <button class="adm-sub-btn" onclick="goSubTab('sessoes')">🔗 Sessões</button>
         <button class="adm-sub-btn" onclick="goSubTab('usuarios')">👥 Usuários</button>
@@ -3076,44 +3070,6 @@ select option{background:#060d14;color:#e8f4ff;}
         </table>
       </div>
       <div id="logs-loading" style="text-align:center;padding:24px;color:var(--text-l);display:none">⏳ Carregando logs...</div>
-      </div>
-
-      <!-- ===== SUB: MAPA ===== -->
-      <div id="subtab-mapa" class="adm-sub-content">
-      <div class="page-title">🗺️ Mapa de Acessos</div>
-      <div class="page-sub">Visualização geográfica dos últimos acessos · <span style="color:var(--green);font-size:0.78rem">📡 GPS ativo</span> quando disponível</div>
-      <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center">
-        <button class="btn btn-out btn-sm" onclick="carregarMapa()">🔄 Atualizar</button>
-        <button class="btn btn-out btn-sm" onclick="centralizarMapaRecente()">📍 Centralizar no mais recente</button>
-        <button class="btn btn-out btn-sm" onclick="verTodosOsPontos()">🌐 Ver todos os pontos</button>
-        <button id="btn-atualizar-gps" class="btn btn-ok btn-sm" onclick="atualizarLocalizacaoGPS()" title="Captura sua localização exata via GPS do dispositivo e atualiza o mapa">📡 Ativar GPS preciso</button>
-        <select id="mapa-filter-evento" onchange="carregarMapa()" style="padding:8px 12px;border:1.5px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-size:0.84rem">
-          <option value="">Todos os eventos</option>
-          <option value="LOGIN_OK">LOGIN_OK</option>
-          <option value="LOGOUT">LOGOUT</option>
-          <option value="INATIVIDADE">INATIVIDADE</option>
-        </select>
-      </div>
-      <div style="background:rgba(0,255,136,0.06);border:1px solid rgba(0,255,136,0.2);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:0.78rem;color:var(--text-l)">
-        💡 <strong style="color:var(--green)">Para localização exata:</strong> clique em <strong>📡 Ativar GPS preciso</strong> e permita o acesso à localização. A posição é salva na sessão — <strong>só precisa fazer isso uma vez</strong> por visita ao sistema.
-      </div>
-      <div style="display:flex;gap:12px;margin-bottom:10px;flex-wrap:wrap;font-size:0.74rem;color:var(--text-l)">
-        <span>🟢 LOGIN OK</span><span style="color:#ff4466">🔴 LOGIN ERRO</span><span style="color:#a78bfa">🟣 LOGOUT</span><span style="color:#ffb040">🟡 INATIVIDADE</span>
-        <span style="margin-left:8px;color:var(--text-l)">· Borda branca = mais recente</span>
-      </div>
-      <div class="card" style="margin-bottom:18px">
-        <div id="mapa-leaflet" style="height:500px;border-radius:12px;overflow:hidden;"></div>
-      </div>
-      <div class="card">
-        <div class="card-h">
-          <div class="card-icon">📍</div>
-          <div><h4>Últimos Acessos no Mapa</h4></div>
-          <div style="margin-left:auto;display:flex;gap:8px">
-            <button class="btn btn-sm btn-danger" onclick="limparTodosAcessosMapa()" style="font-size:0.72rem;background:var(--err-bg);color:var(--err);border:1px solid rgba(255,68,102,0.3)">🗑️ Limpar todos</button>
-          </div>
-        </div>
-        <div class="card-b" id="mapa-lista"></div>
-      </div>
       </div>
 
       <!-- ===== SUB: ONLINE ===== -->
@@ -3607,7 +3563,7 @@ select option{background:#060d14;color:#e8f4ff;}
       <div class="fg"><label>Tipo de usuário</label>
         <select id="nu-tipo" onchange="atualizarPermissoesNovoUsuario()">
           <option value="admin">Admin Secundário</option>
-          <option value="comum">Comum</option>
+          <option value="comum" selected>Comum</option>
         </select>
       </div>
     </div>
@@ -3735,7 +3691,7 @@ select option{background:#060d14;color:#e8f4ff;}
 <!-- FIREBASE SDK (compat — funciona com scripts clássicos)      -->
 <!-- ============================================================ -->
 <script src="rentabilidade.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js" integrity="sha384-SALc35EccAf6RzGw4iNsyj7kTPr33K7RoGzYu+7heZhT8s0GZouafRiCg1qy44AS" crossorigin="anonymous"></script>
 <script>
 // ===== EMAILJS CONFIG =====
 // Para ativar o envio real de e-mail de recuperação de senha:
@@ -3750,13 +3706,11 @@ const EMAILJS_KEY      = 'SUA_PUBLIC_KEY';   // ex: 'user_XXXXXXXXXX'
 let _emailJsReady = false;
 try { emailjs.init(EMAILJS_KEY); _emailJsReady = true; } catch(e){}
 </script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" integrity="sha384-qn4Jh88HhJA8dplNQyGjOh9OGI4izVhrfj/qIFgaKcdgOE06pXqIKGlsCILZcLAC" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics-compat.js" integrity="sha384-jHg305VtAQh4OaJ3zm+XwRSAOueuhujfpE7Z+TTiFClcnqbDjnb8wtWZ0tarFqiH" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" integrity="sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1" crossorigin="anonymous"></script>
+</script>
 <script>
 // ================================================================
 // FIREBASE CONFIG — Projeto Bela Vista
@@ -3768,8 +3722,7 @@ const FIREBASE_CONFIG = {
   storageBucket: "bela-vista-35500.firebasestorage.app",
   messagingSenderId: "294407564952",
   appId: "1:294407564952:web:32f4c0050ab041b37baaed",
-  measurementId: "G-RJ07QFV9G6",
-  databaseURL: "https://bela-vista-35500-default-rtdb.firebaseio.com"
+  measurementId: "G-RJ07QFV9G6"
 };
 
 let _db = null;
@@ -3793,11 +3746,31 @@ function setFbStatus(status) {
   txt.textContent = s.label;
 }
 
+// Segurança: texto que vem do banco nunca vira código na tela (troca < > " ' ` e entidades por sinais parecidos)
+function limpaBanco(v) {
+  if (typeof v === 'string') return v.replace(/</g, '‹').replace(/>/g, '›').replace(/"/g, '”').replace(/'/g, '’').replace(/`/g, '´').replace(/&(?=#|\w+;)/g, '＆');
+  if (Array.isArray(v)) return v.map(limpaBanco);
+  if (v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype) { var o = {}; Object.keys(v).forEach(function (k) { o[limpaBanco(k)] = limpaBanco(v[k]); }); return o; }
+  return v;
+}
+try {
+  ['DocumentSnapshot', 'QueryDocumentSnapshot'].forEach(function (n) {
+    var c = firebase.firestore[n]; if (!c || !Object.prototype.hasOwnProperty.call(c.prototype, 'data')) return;
+    var d = c.prototype.data; c.prototype.data = function () { return limpaBanco(d.apply(this, arguments)); };
+  });
+} catch (e) { console.warn('limpaBanco', e); }
+// Calendário público: um único registro só com as datas ocupadas de hoje em diante, sem nenhum dado de cliente
+function publicaAgenda(db, lista) {
+  var hj = new Date(), h = hj.getFullYear() + '-' + String(hj.getMonth() + 1).padStart(2, '0') + '-' + String(hj.getDate()).padStart(2, '0'), s = {};
+  lista.forEach(function (r) { if (r.status === 'cancelada') return; (Array.isArray(r.datas) && r.datas.length ? r.datas : [r.data]).forEach(function (d) { d = String(d || '').slice(0, 10); if (/^\d{4}-\d{2}-\d{2}$/.test(d) && d >= h) s[d] = 1; }); });
+  var datas = Object.keys(s).sort(), k = JSON.stringify(datas); if (window._agendaPub === k) return; window._agendaPub = k;
+  db.collection('publico').doc('agenda').set({ datas: datas, atualizado: new Date().toISOString() }).catch(function () { window._agendaPub = null; });
+}
+
 try {
   firebase.initializeApp(FIREBASE_CONFIG);
   _db = firebase.firestore();
   _auth = firebase.auth();
-  try { _rtdb = firebase.database(); } catch(e) { _rtdb = null; }
   try { firebase.analytics(); } catch(e) {}
   setFbStatus('connecting');
   console.log('✅ Firebase Bela Vista conectado!');
@@ -3814,27 +3787,29 @@ try {
 // ================================================================
 // Executado assim que Firebase Auth determina estado do usuário
 // Resolve o problema de dados não carregarem após login sem refresh
+// Regra: sem login confirmado pelo Firebase não há painel nem leitura de dados.
+let _entrando = false;
+function quandoPronto(fn) { if (window._appPronto) fn(); else setTimeout(() => quandoPronto(fn), 60); }
+// Só entra quem está liberado e ativo no servidor (coleção equipe, conferida também nas regras do banco)
+async function usuarioLiberado(user) {
+  try { const d = await _db.collection('equipe').doc(user.uid).get(); return d.exists && d.data().ativo === true; }
+  catch(e) { return e && e.code === 'permission-denied' ? false : null; } // null = sem conexão
+}
 if (_auth) {
   _auth.onAuthStateChanged(function(user) {
-    // Só age se o sistema já inicializou (DOMContentLoaded já rodou)
-    if (!window._appPronto) return;
-    const sessao = lerSessao();
-    if (user && sessao && !_currentUserEmail) {
-      // Auth retornou usuário logado mas sistema não sabia → restaura
-      console.log('[Auth] Restaurando sessão via onAuthStateChanged:', user.email);
-      _currentUserEmail = sessao.email || user.email;
-      if (typeof atualizarAvatarMenu === 'function') atualizarAvatarMenu(_currentUserEmail);
-      if (typeof carregarPermissoesUsuario === 'function') {
-        carregarPermissoesUsuario(_currentUserEmail).then(() => {
-          if (typeof aplicarRBACInterface === 'function') aplicarRBACInterface();
-          if (typeof revalidarRotaAtual === 'function') revalidarRotaAtual();
-        }).catch(() => {});
+    quandoPronto(async function() {
+      if (_entrando) return;
+      const sessao = lerSessao();
+      if (!user) { if (sessao || _currentUserEmail) encerrarLocal(); return; }
+      if (!sessao) { _auth.signOut(); return; }
+      if (await usuarioLiberado(user) === false) { _auth.signOut(); encerrarLocal(); toast('🚫 Usuário sem acesso. Fale com o administrador.'); return; }
+      const em = String(user.email || '').toLowerCase();
+      if (_currentUserEmail !== em) {
+        _currentUserEmail = em; salvarSessao(true, gerarTokenSessao(), em);
+        try { atualizarAvatarMenu(em); await carregarPermissoesUsuario(em); aplicarRBACInterface(); revalidarRotaAtual(); } catch(e) {}
       }
-      // Re-inicia escuta de reservas se não estiver ativa
-      if (!_unsubscribe && _db && typeof escutarReservas === 'function') {
-        escutarReservas();
-      }
-    }
+      iniciarEscutas();
+    });
   });
 }
 
@@ -3883,16 +3858,6 @@ window._fb = {
   }
 };
 
-// Carrega dados da nuvem e inicia listener — roda antes do DOMContentLoaded do script clássico
-(async function() {
-  const dadosNuvem = await window._fb.carregar();
-  if (dadosNuvem !== null) {
-    window._reservasNuvem = dadosNuvem.length > 0 ? dadosNuvem : [];
-    setFbStatus('online');
-  } else {
-    setFbStatus('offline');
-  }
-})();
 </script>
 
 <script>
@@ -3931,10 +3896,7 @@ const PKG = {basico:{nome:'Básico',valor:800},plus:{nome:'Plus',valor:1500},pre
 // ================================================================
 function salvarDados() {
   try {
-    localStorage.setItem('vf_reservas', JSON.stringify(reservas));
-    localStorage.setItem('vf_senha', adminSenha);
     localStorage.setItem('vf_checklist', JSON.stringify(checklistData));
-    localStorage.setItem('vf_despesas', JSON.stringify(despesas));
   } catch(e){}
 }
 // Salva uma reserva específica no Firebase + localStorage
@@ -3962,15 +3924,50 @@ function addLog(msg) {
 }
 function carregarDados() {
   try {
-    const r = localStorage.getItem('vf_reservas');
-    if (r) { reservas = JSON.parse(r); window._belaReservas = reservas; }
-    const s = localStorage.getItem('vf_senha');
-    if (s) adminSenha = s;
+    // Dados de clientes e senha não ficam mais guardados no navegador; apaga o que versões antigas deixaram
+    ['vf_reservas', 'vf_senha', 'vf_despesas', 'bela_gps_pos', 'vf_mapa_style'].forEach(k => localStorage.removeItem(k));
     const c = localStorage.getItem('vf_checklist');
     if (c) checklistData = JSON.parse(c);
-    const d = localStorage.getItem('vf_despesas');
-    if (d) { despesas = JSON.parse(d); window._belaDespesas = despesas; }
   } catch(e){}
+}
+// Leituras do banco: começam só depois do login confirmado e param ao sair
+let _escutando = false, _unsubDespesas = null, _unsubAgenda = null, _datasPublicas = [];
+function iniciarEscutas() {
+  if (_escutando || !window._fb?.ativo) return; _escutando = true;
+  window._fb.escutar((dadosNuvem) => {
+    reservas = dadosNuvem;
+    window._belaReservas = reservas; // expõe para a Bela
+    window._reservasNuvem = reservas;
+    if (_auth && _auth.currentUser) publicaAgenda(_db, dadosNuvem);
+    const adminAtivo = document.getElementById('screen-admin').classList.contains('active');
+    if (adminAtivo) {
+      const tabAtiva = sessionStorage.getItem('vf_tab') || 'dashboard';
+      renderDashboard(); renderReservas();
+      if (tabAtiva === 'financeiro') renderFinanceiro();
+      if (tabAtiva === 'despesas') renderDespesas();
+      const subAtiva = sessionStorage.getItem('vf_subtab') || '';
+      if (tabAtiva === 'administracao' && subAtiva) { try { goSubTab(subAtiva); } catch(e){} }
+    }
+  });
+  escutarDespesas(); carregarChecklistFB();
+}
+function pararEscutas() {
+  _escutando = false;
+  try { if (_unsubscribe) _unsubscribe(); if (_unsubDespesas) _unsubDespesas(); } catch(e) {}
+  _unsubscribe = null; _unsubDespesas = null;
+}
+function escutarAgendaPublica() {
+  if (!_db || _unsubAgenda) return;
+  _unsubAgenda = _db.collection('publico').doc('agenda').onSnapshot(d => { _datasPublicas = d.exists && Array.isArray(d.data().datas) ? d.data().datas : []; if (!_currentUserEmail) renderPubCal(); }, () => {});
+}
+// Sai do painel e apaga da memória e do navegador tudo o que é de cliente
+function encerrarLocal() {
+  pararEscutas(); salvarSessao(false); _currentUserEmail = null; _currentSessionId = null;
+  reservas = []; despesas = []; checklistData = [];
+  window._belaReservas = reservas; window._belaDespesas = despesas; window._reservasNuvem = []; window._agendaPub = null; window._rbacUsuariosCache = {};
+  try { localStorage.removeItem('vf_checklist'); } catch(e) {}
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-public').classList.add('active'); renderPubCal();
 }
 function salvarSessao(logado, token, email) {
   try {
@@ -4006,19 +4003,10 @@ function gerarTokenSessao() {
   }
 }
 // Hash simples para comparação de senha client-side
-function simpleHash(str) {
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < str.length; i++) {
-    hash ^= str.charCodeAt(i);
-    hash = (hash * 0x01000193) >>> 0;
-  }
-  return hash.toString(16);
-}
 
 // ================================================================
 // STATE
 // ================================================================
-let adminSenha = 'admin123';
 let reservas = []; // sempre carregado do Firebase ou localStorage — sem dados de exemplo
 
 let checklistData = [
@@ -4072,25 +4060,7 @@ document.addEventListener('DOMContentLoaded', () => {
   window._belaReservas = reservas;
   window._belaDespesas = despesas;
 
-  // Tenta carregar do Firebase com listener em tempo real
-  if (window._fb?.ativo) {
-    window._fb.escutar((dadosNuvem) => {
-      reservas = dadosNuvem;
-      window._belaReservas = reservas; // expõe para a Bela
-      try { localStorage.setItem('vf_reservas', JSON.stringify(reservas)); } catch(e){}
-      const adminAtivo = document.getElementById('screen-admin').classList.contains('active');
-      if (adminAtivo) {
-        const tabAtiva = sessionStorage.getItem('vf_tab') || 'dashboard';
-        renderDashboard(); renderReservas();
-        if (tabAtiva === 'financeiro') renderFinanceiro();
-        if (tabAtiva === 'despesas') renderDespesas();
-        const subAtiva = sessionStorage.getItem('vf_subtab') || '';
-        if (tabAtiva === 'administracao' && subAtiva) { try { goSubTab(subAtiva); } catch(e){} }
-      }
-    });
-    // Listener de despesas no Firebase
-    escutarDespesas();
-  }
+  escutarAgendaPublica();
 
   window._appPronto = true;
 
@@ -4149,18 +4119,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         // GPS: reutiliza cache de 24h (sem popup automático)
-        const gpsCached = localStorage.getItem('bela_gps_pos');
-        const gpsTs = gpsCached ? (JSON.parse(gpsCached).ts || 0) : 0;
-        if ((Date.now() - gpsTs) >= 86400000 && navigator.geolocation) {
-          const gpsP = await navigator.permissions.query({name:'geolocation'});
-          if (gpsP.state === 'granted') {
-            navigator.geolocation.getCurrentPosition(
-              function(pos) {
-                localStorage.setItem('bela_gps_pos', JSON.stringify({lat:pos.coords.latitude, lng:pos.coords.longitude, ts:Date.now()}));
-              }, function(){}, {timeout:8000, maximumAge:86400000}
-            );
-          }
-        }
+        
       } catch(e) {}
     }, 800);
     setTimeout(async function() {
@@ -4227,7 +4186,7 @@ function showScreen(id) {
     // Restore last tab (respects sessionStorage set by tabs)
     let tabSalva = sessionStorage.getItem('vf_tab') || 'bela';
     // Retrocompat: se tab salvo era um sub-tab de Administração, redireciona
-    const subTabs = ['checklist','whatsapp','seguranca','logs','mapa','online','sessoes','usuarios'];
+    const subTabs = ['checklist','whatsapp','seguranca','logs','online','sessoes','usuarios'];
     if (subTabs.includes(tabSalva)) {
       sessionStorage.setItem('vf_subtab', tabSalva);
       tabSalva = 'administracao';
@@ -4305,40 +4264,26 @@ async function doLogin() {
   // Sempre normaliza email para lowercase — evita inconsistência com Firestore
   const emailSanitized = email.replace(/[<>"'&]/g, '').toLowerCase();
 
-  // ── Bloco de login ──────────────────────────────────────────────
-  // 1. Tenta Firebase Auth (suporta senhas redefinidas pelo link)
-  // 2. Fallback: senha local (adminSenha) para o admin principal
+  // Login só pelo Firebase: não existe senha guardada no código nem no navegador
   let loginOk = false;
-  let loginViaFirebase = false;
-
-  if (_auth) {
-    try {
-      await _auth.signInWithEmailAndPassword(emailSanitized, senha);
-      loginOk = true;
-      loginViaFirebase = true;
-    } catch(fbErr) {
-      // Se Firebase Auth falhou, verifica se é o admin principal com senha local
-      if (emailSanitized === ADMIN_EMAIL.toLowerCase()) {
-        const senhaLocalOk = senha === adminSenha || simpleHash(senha) === simpleHash(adminSenha);
-        if (senhaLocalOk) {
-          loginOk = true;
-          loginViaFirebase = false;
-        }
-      }
-      // Outros usuários: só Firebase Auth — não têm senha local
-    }
-  } else {
-    // Firebase não disponível: usa senha local apenas para admin
-    if (emailSanitized === ADMIN_EMAIL.toLowerCase()) {
-      loginOk = senha === adminSenha || simpleHash(senha) === simpleHash(adminSenha);
-    }
+  if (!_auth) { toast('⚠️ Sem conexão com o servidor. Tente de novo.'); return; }
+  _entrando = true;
+  try {
+    const cred = await _auth.signInWithEmailAndPassword(emailSanitized, senha);
+    const lib = await usuarioLiberado(cred.user);
+    if (lib !== true) { await _auth.signOut(); _entrando = false; toast(lib === false ? '🚫 Usuário sem acesso. Fale com o administrador.' : '⚠️ Sem conexão com o servidor. Tente de novo.'); return; }
+    loginOk = true;
+  } catch(fbErr) {
+    if (/network|unavailable|timeout/.test(fbErr && fbErr.code || '')) { _entrando = false; toast('⚠️ Sem conexão com o servidor. Tente de novo.'); return; }
   }
+  _entrando = false;
 
   if (loginOk) {
     try { sessionStorage.removeItem(rateLimitKey); } catch(e) {}
     const token = gerarTokenSessao();
     salvarSessao(true, token, emailSanitized);
     _currentUserEmail = emailSanitized;
+    iniciarEscutas();
     fecharLogin();
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById('screen-admin').classList.add('active');
@@ -4407,17 +4352,7 @@ async function doLogin() {
         };
 
         // GPS — só salva se já tem permissão, sem popup automático
-        const gpsTs = JSON.parse(localStorage.getItem('bela_gps_pos') || '{}').ts || 0;
-        if ((Date.now() - gpsTs) >= 86400000 && navigator.geolocation) {
-          const gpsP = await navigator.permissions.query({name:'geolocation'});
-          if (gpsP.state === 'granted') {
-            navigator.geolocation.getCurrentPosition(
-              function(pos) {
-                localStorage.setItem('bela_gps_pos', JSON.stringify({lat:pos.coords.latitude, lng:pos.coords.longitude, ts:Date.now()}));
-              }, function(){}, {timeout:8000, maximumAge:86400000}
-            );
-          }
-        }
+        
       } catch(e) {
         // Permissions API não disponível (Safari antigo) — ativa direto
         if (typeof window.belaToggleGlobal === 'function' && !window.belaGlobalAtivo) {
@@ -4459,90 +4394,26 @@ async function doForgot() {
   const btn = document.querySelector('#ls-forgot .btn-gold');
   if (btn) { btn.disabled = true; btn.textContent = 'Enviando…'; }
 
-  // Verifica se o e-mail existe no Firestore OU é o admin principal
-  let emailExiste = email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
-  if (!emailExiste && _db) {
-    try {
-      const snap = await _db.collection('usuarios').where('email', '==', email.toLowerCase()).limit(1).get();
-      emailExiste = !snap.empty;
-    } catch(e) {}
-  }
-
-  if (!emailExiste) {
-    if (btn) { btn.disabled = false; btn.textContent = 'Enviar link'; }
-    toast('❌ E-mail não encontrado no sistema');
-    return;
-  }
-
-  // Usa Firebase Auth para enviar o link real de redefinição
-  if (_auth) {
-    try {
-      await _auth.sendPasswordResetEmail(email);
-      if (btn) { btn.disabled = false; btn.textContent = 'Enviar link'; }
-      toast('📧 Link de redefinição enviado para ' + email);
-      addLogSeguranca('SENHA_RESET_SOLICITADO', 'Email: ' + email);
-      showLoginState('sent');
-      return;
-    } catch(fbErr) {
-      console.warn('Firebase reset err:', fbErr);
-      // Fallback para o admin principal: usa método local
-      if (email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
-        if (btn) { btn.disabled = false; btn.textContent = 'Enviar link'; }
-        toast('❌ Erro ao enviar: ' + (fbErr.message || 'Tente novamente'));
-        return;
-      }
-    }
-  }
-
-  // Fallback local (apenas admin principal, sem Firebase)
-  const token = btoa(Date.now() + ':' + Math.random().toString(36).slice(2));
-  const resetLink = window.location.href.split('?')[0] + '?reset=' + token;
-  if (_emailJsReady && EMAILJS_SERVICE !== 'SEU_SERVICE_ID') {
-    emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE, {
-      to_email: email,
-      admin_name: 'Administrador',
-      reset_link: resetLink,
-      message: 'Clique no link para redefinir sua senha do Painel Bela Vista.'
-    }).then(() => {
-      if (btn) { btn.disabled = false; btn.textContent = 'Enviar link'; }
-      toast('📧 E-mail enviado para ' + email);
-      showLoginState('sent');
-    }).catch(() => {
-      if (btn) { btn.disabled = false; btn.textContent = 'Enviar link'; }
-      toast('📧 Link gerado! Verifique seu e-mail.');
-      showLoginState('sent');
-    });
-  } else {
-    if (btn) { btn.disabled = false; btn.textContent = 'Enviar link'; }
-    toast('📧 Link enviado para ' + email);
-    showLoginState('sent');
-  }
+  // Resposta igual exista ou não o e-mail, para não revelar quem tem cadastro
+  try { if (_auth) await _auth.sendPasswordResetEmail(email); } catch(e) {}
+  if (btn) { btn.disabled = false; btn.textContent = 'Enviar link'; }
+  toast('📧 Se o e-mail estiver cadastrado, o link chega em instantes');
+  addLogSeguranca('SENHA_RESET_SOLICITADO', 'Email: ' + email);
+  showLoginState('sent');
 }
-function doReset() {
-  const nova = document.getElementById('r-nova').value;
-  const nova2 = document.getElementById('r-nova2').value;
-  if (!nova || nova.length < 6) { toast('❌ Senha muito curta (min. 6)'); return; }
-  if (nova !== nova2) { toast('❌ Senhas não conferem'); return; }
-  adminSenha = nova; // armazena a senha original para comparação (hash é feito no login)
-  salvarDados();
-  addLogSeguranca('SENHA_REDEFINIDA', 'Via link de recuperação');
-  toast('✅ Senha redefinida! Faça login.');
-  showLoginState('login');
-}
+function doReset() { toast('Use o link que chegou no seu e-mail para criar a nova senha.'); showLoginState('login'); }
 function doLogout(motivo) {
   const reason = motivo || 'LOGOUT';
   try { addLogSeguranca(reason, 'Sessão encerrada'); } catch(e) {}
-  registrarLogAcesso(reason, _currentUserEmail || ADMIN_EMAIL);
+  const _fimLog = registrarLogAcesso(reason, _currentUserEmail || ADMIN_EMAIL);
   // Para listener RTDB antes de encerrar
   pararListenerSessaoRTDB(_currentUserEmail, _currentSessionId);
-  encerrarSessaoFirebase(_currentSessionId);
+  const _fimSes = encerrarSessaoFirebase(_currentSessionId);
   pararControleInatividade();
-  salvarSessao(false);
-  _currentUserEmail = null;
-  _currentSessionId = null;
+  encerrarLocal();
   fecharLogin();
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById('screen-public').classList.add('active');
+  // Sai também do Firebase, depois de gravar o registro de saída (no máximo 3 s)
+  Promise.race([Promise.allSettled([_fimLog, _fimSes]), new Promise(r => setTimeout(r, 3000))]).then(() => { if (!_currentUserEmail && _auth) _auth.signOut(); });
   window.scrollTo({top: 0, behavior: 'instant'});
   renderPubCal();
   if (reason === 'INATIVIDADE') {
@@ -4583,7 +4454,7 @@ function goAdminTab(tab) {
 // SUB-TABS (dentro de Administração)
 // ================================================================
 // Mapeamento retroativo: tabs antigos → sub-tabs de Administração
-const _subTabsDeAdmin = ['checklist','whatsapp','seguranca','logs','mapa','online','sessoes','usuarios'];
+const _subTabsDeAdmin = ['checklist','whatsapp','seguranca','logs','online','sessoes','usuarios'];
 
 function goSubTab(sub) {
   // Se tab-administracao não está ativo, ativar primeiro sem recursão
@@ -4613,7 +4484,7 @@ function goSubTab(sub) {
   if (sub === 'whatsapp')  { try { renderWhatsAppTab(); } catch(e){} }
   if (sub === 'seguranca') { try { renderSecurityMetrics(); renderLogSeguranca(); } catch(e){} }
   if (sub === 'logs')      { try { carregarLogs(); } catch(e){} }
-  if (sub === 'mapa')      { try { carregarMapa(); } catch(e){} }
+
   if (sub === 'online')    { try { renderOnlineUsers(); } catch(e){} }
   if (sub === 'sessoes')   { try { carregarSessoes(); } catch(e){} }
   if (sub === 'usuarios')  { try { carregarUsuarios(); } catch(e){} }
@@ -5488,6 +5359,7 @@ function allDatasReserva(r) {
 }
 
 function bookedDates(excludeCodigo='') {
+  if (!_currentUserEmail) return _datasPublicas; // visitante: só as datas, sem dados de cliente
   const dates = [];
   reservas.filter(r=>r.status!=='cancelada'&&r.codigo!==excludeCodigo)
     .forEach(r => allDatasReserva(r).forEach(d => { if(d && !dates.includes(d)) dates.push(d); }));
@@ -5673,26 +5545,24 @@ const CAT_INFO = {
 let _catSelecionada = '';
 
 function salvarDespesaDB(d) {
-  try { localStorage.setItem('vf_despesas', JSON.stringify(despesas)); } catch(e){}
   if (window._fb?.ativo && _db) {
     _db.collection('despesas').doc(d.id).set(d).catch(err => console.warn('FB desp save:', err));
   }
 }
 function deletarDespesaDB(id) {
   despesas = despesas.filter(x => x.id !== id);
-  try { localStorage.setItem('vf_despesas', JSON.stringify(despesas)); } catch(e){}
   if (window._fb?.ativo && _db) {
     _db.collection('despesas').doc(id).delete().catch(err => console.warn('FB desp del:', err));
   }
 }
 function escutarDespesas() {
   if (!window._fb?.ativo || !_db) return;
-  _db.collection('despesas').onSnapshot(
+  if (_unsubDespesas) _unsubDespesas();
+  _unsubDespesas = _db.collection('despesas').onSnapshot(
     snap => {
       despesas = snap.docs.map(d => d.data());
       despesas.sort((a,b) => (b.data||'').localeCompare(a.data||''));
       window._belaDespesas = despesas; // expõe para a Bela
-      try { localStorage.setItem('vf_despesas', JSON.stringify(despesas)); } catch(e){}
       const _tabNow = sessionStorage.getItem('vf_tab') || '';
       if (document.getElementById('tab-despesas')?.classList.contains('active')) renderDespesas();
       if (_tabNow === 'financeiro') renderFinanceiro();
@@ -6800,18 +6670,20 @@ function avaliarForcaSenha(senha) {
   if (txt) { txt.style.color = cores[score]||'var(--text-l)'; txt.textContent = senha ? labels2[score] : ''; }
 }
 
-function alterarSenhaSegura() {
+async function alterarSenhaSegura() {
   const atual = document.getElementById('seg-senha-atual').value;
   const nova = document.getElementById('seg-nova-senha').value;
   const conf = document.getElementById('seg-conf-senha').value;
   if (!atual) { toast('⚠️ Informe a senha atual'); return; }
-  if (simpleHash(atual) !== simpleHash(adminSenha)) { toast('❌ Senha atual incorreta'); addLogSeguranca('SENHA_MUDANCA_FALHOU','Senha atual incorreta'); return; }
   if (!nova || nova.length < 8) { toast('❌ Nova senha deve ter no mínimo 8 caracteres'); return; }
   if (nova !== conf) { toast('❌ Confirmação não confere'); return; }
   const checks = { len: nova.length >= 8, upper: /[A-Z]/.test(nova), lower: /[a-z]/.test(nova), num: /[0-9]/.test(nova) };
   if (!Object.values(checks).every(Boolean)) { toast('⚠️ A senha não atende todos os requisitos mínimos'); return; }
-  adminSenha = nova;
-  salvarDados();
+  const u = _auth && _auth.currentUser;
+  if (!u) { toast('⚠️ Entre de novo para trocar a senha'); return; }
+  try { await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, atual)); }
+  catch(e) { toast('❌ Senha atual incorreta'); addLogSeguranca('SENHA_MUDANCA_FALHOU','Senha atual incorreta'); return; }
+  try { await u.updatePassword(nova); } catch(e) { toast('❌ Não foi possível trocar a senha. Tente de novo.'); return; }
   addLogSeguranca('SENHA_ALTERADA','Senha alterada com sucesso pelo painel de segurança');
   document.getElementById('seg-senha-atual').value = '';
   document.getElementById('seg-nova-senha').value = '';
@@ -6839,41 +6711,9 @@ function detectarDispositivo() {
 }
 
 // ================================================================
-// GEOLOCALIZAÇÃO — GPS preciso + IP como fallback de metadados
+// ENDEREÇO DE IP PARA OS REGISTROS DE ACESSO (sem GPS)
 // ================================================================
 let _geoCache = null;
-const _GEO_SESSION_KEY = 'vf_geo_cache';
-
-// Tenta restaurar posição GPS salva na sessão atual (evita pedir permissão de novo)
-function _restaurarGeoSessao() {
-  try {
-    const raw = sessionStorage.getItem(_GEO_SESSION_KEY);
-    if (raw) {
-      const cached = JSON.parse(raw);
-      // Só reutiliza se tiver menos de 30 minutos
-      if (cached && cached._ts && (Date.now() - cached._ts) < 30 * 60 * 1000) {
-        return cached;
-      }
-    }
-  } catch(e) {}
-  return null;
-}
-
-function _salvarGeoSessao(geo) {
-  try { sessionStorage.setItem(_GEO_SESSION_KEY, JSON.stringify({ ...geo, _ts: Date.now() })); } catch(e) {}
-}
-
-// Obtém coordenadas via browser GPS (alta precisão)
-function obterPosicaoBrowser() {
-  return new Promise((resolve, reject) => {
-    if (!navigator.geolocation) { reject(new Error('sem suporte')); return; }
-    navigator.geolocation.getCurrentPosition(
-      pos => resolve({ latitude: pos.coords.latitude, longitude: pos.coords.longitude, precisao: pos.coords.accuracy }),
-      err => reject(err),
-      { timeout: 8000, maximumAge: 30000, enableHighAccuracy: true }
-    );
-  });
-}
 
 // Obtém metadados (cidade/país/IP) via API de IP
 async function obterGeoIP() {
@@ -6888,12 +6728,6 @@ async function obterGeoIP() {
       const r = await fetch('https://ipwho.is/', { signal: AbortSignal.timeout(5000) });
       const d = await r.json();
       return { ip: d.ip || '', cidade: d.city || '', regiao: d.region || '', pais: d.country || '', latitude: d.latitude || 0, longitude: d.longitude || 0 };
-    },
-    async () => {
-      const r = await fetch('https://ip-api.com/json/?fields=status,message,country,regionName,city,lat,lon,query', { signal: AbortSignal.timeout(5000) });
-      const d = await r.json();
-      if (d.status !== 'success') throw new Error(d.message || 'ip-api error');
-      return { ip: d.query || '', cidade: d.city || '', regiao: d.regionName || '', pais: d.country || '', latitude: d.lat || 0, longitude: d.lon || 0 };
     }
   ];
   for (const api of apis) {
@@ -6902,75 +6736,13 @@ async function obterGeoIP() {
   return { ip: 'desconhecido', cidade: '', regiao: '', pais: '', latitude: 0, longitude: 0 };
 }
 
-async function obterGeolocalizacao(forceGPS) {
-  // 1. Usa cache de memória se disponível e não forçando novo GPS
-  if (_geoCache && !forceGPS) return _geoCache;
-
-  // 2. Tenta restaurar GPS da sessão (não pede permissão de novo)
-  if (!forceGPS) {
-    const salvo = _restaurarGeoSessao();
-    if (salvo) { _geoCache = salvo; return _geoCache; }
-  }
-
-  // 3. Busca apenas o IP (cidade via IP é do provedor/CDN, não do usuário real — não usar)
-  let ipAtual = 'desconhecido';
-  try { const geoIP = await obterGeoIP(); ipAtual = geoIP.ip || 'desconhecido'; } catch(e) {}
-
-  // 4. Tenta GPS do browser
-  try {
-    const pos = await obterPosicaoBrowser();
-    _geoCache = { ip: ipAtual, cidade: '', regiao: '', pais: '', latitude: pos.latitude, longitude: pos.longitude, precisao: pos.precisao, fonte: 'gps' };
-    _salvarGeoSessao(_geoCache);
-    console.log(`✅ GPS obtido: ${pos.latitude}, ${pos.longitude} (±${Math.round(pos.precisao)}m)`);
-  } catch(e) {
-    // Sem GPS: localização por IP desativada (mostraria cidade do provedor, não do usuário)
-    _geoCache = { ip: ipAtual, cidade: '', regiao: '', pais: '', latitude: 0, longitude: 0, fonte: 'ip' };
-    console.warn('⚠️ GPS indisponível, localização por IP desativada:', e.message);
-  }
+// Guarda só o IP: o sistema não pede nem grava a localização de quem usa
+async function obterGeolocalizacao() {
+  if (_geoCache) return _geoCache;
+  let ip = 'desconhecido';
+  try { ip = (await obterGeoIP()).ip || ip; } catch(e) {}
+  _geoCache = { ip, cidade: '', regiao: '', pais: '', latitude: 0, longitude: 0, fonte: 'ip' };
   return _geoCache;
-}
-
-// Força nova captura GPS e atualiza o log mais recente no Firebase
-async function atualizarLocalizacaoGPS() {
-  const btn = document.getElementById('btn-atualizar-gps');
-  if (btn) { btn.disabled = true; btn.textContent = '📡 Aguardando GPS...'; }
-  try {
-    _geoCache = null; // força nova captura
-    try { sessionStorage.removeItem(_GEO_SESSION_KEY); } catch(e) {} // limpa cache de sessão
-    const geo = await obterGeolocalizacao(true);
-    if (geo.fonte === 'gps') {
-      // Atualiza o log mais recente no Firebase com a posição GPS
-      // Usa apenas orderBy sem where para evitar necessidade de índice composto
-      if (_db) {
-        const snap = await _db.collection('logs_acesso')
-          .orderBy('data_hora', 'desc').limit(20).get();
-        // Filtra client-side pelo usuário atual
-        const email = _currentUserEmail || '';
-        const docAlvo = snap.docs.find(d => {
-          const data = d.data();
-          return !email || data.usuario_email === email;
-        });
-        if (docAlvo) {
-          await docAlvo.ref.update({
-            latitude: geo.latitude,
-            longitude: geo.longitude,
-            precisao: geo.precisao || 0,
-            fonte: 'gps'
-          });
-        }
-      }
-      toast(`✅ GPS capturado: ±${Math.round(geo.precisao || 0)}m`);
-      if (btn) { btn.textContent = `✅ GPS ativo (±${Math.round(geo.precisao||0)}m)`; btn.style.color = 'var(--green)'; btn.disabled = true; }
-    } else {
-      toast('⚠️ Permissão GPS negada — usando localização por IP');
-      if (btn) { btn.disabled = false; btn.textContent = '📡 Ativar GPS (permissão necessária)'; }
-    }
-    // Recarrega o mapa
-    await carregarMapa();
-  } catch(e) {
-    toast('❌ Erro ao capturar GPS: ' + e.message);
-    if (btn) { btn.disabled = false; btn.textContent = '📡 Tentar GPS novamente'; }
-  }
 }
 
 // ================================================================
@@ -7134,272 +6906,6 @@ async function limparTodosLogs() {
     toast('❌ Erro ao limpar: ' + (e.message || 'Tente novamente'));
   }
 }
-
-// ================================================================
-// MAPA GEOREFERENCIADO (LEAFLET)
-// ================================================================
-let _mapaInstance = null;
-async function carregarMapa() {
-  if (!_db) { toast('⚠️ Firebase não conectado'); return; }
-  const filtroEvento = document.getElementById('mapa-filter-evento')?.value || '';
-  try {
-    let q = _db.collection('logs_acesso').orderBy('data_hora', 'desc').limit(100);
-    const snap = await q.get();
-    let logs = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(l => l.latitude && l.longitude && (l.latitude !== 0 || l.longitude !== 0));
-    if (filtroEvento) logs = logs.filter(l => l.tipo_evento === filtroEvento);
-    _logsMapaAtual = logs;
-    renderMapaLeaflet(logs);
-    renderMapaLista(logs);
-  } catch(e) { console.warn('Erro mapa:', e); toast('❌ Erro ao carregar mapa'); }
-}
-
-function renderMapaLeaflet(logs) {
-  const container = document.getElementById('mapa-leaflet');
-  if (!container) return;
-  if (!window.L) { container.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--text-l)">⚠️ Leaflet não carregado</div>'; return; }
-  if (_mapaInstance) { _mapaInstance.remove(); _mapaInstance = null; }
-
-  // Centro padrão: Brasil
-  let centerLat = -15, centerLon = -50, zoomInicial = 4;
-
-  // Se há logs, centraliza no mais recente com zoom alto
-  const logsValidos = logs.filter(l => l.latitude && l.longitude && (l.latitude !== 0 || l.longitude !== 0));
-  if (logsValidos.length > 0) {
-    const mais_recente = logsValidos[0];
-    centerLat = mais_recente.latitude;
-    centerLon = mais_recente.longitude;
-    // Zoom maior se coordenada parece precisa (GPS), menor se for apenas cidade (IP)
-    zoomInicial = mais_recente.fonte === 'gps' ? 15 : 12;
-  }
-
-  _mapaInstance = L.map('mapa-leaflet', { zoomControl: true }).setView([centerLat, centerLon], zoomInicial);
-
-  // ── Provedores de tiles (todos sem restrição de Referer) ──────────────
-  const _tileStyles = {
-    ruas: {
-      label: '🗺️ Ruas',
-      url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-      opts: { attribution: '© OpenStreetMap © CARTO', subdomains: 'abcd', maxZoom: 19 }
-    },
-    dark: {
-      label: '🌑 Dark',
-      url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-      opts: { attribution: '© OpenStreetMap © CARTO', subdomains: 'abcd', maxZoom: 19 }
-    },
-    satelite: {
-      label: '🛰️ Satélite',
-      url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-      opts: { attribution: '© Esri © NASA', maxZoom: 19 }
-    },
-    hibrido: {
-      label: '🗾 Híbrido',
-      url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-      opts: { attribution: '© Esri © NASA', maxZoom: 19 },
-      overlay: {
-        url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png',
-        opts: { attribution: '', subdomains: 'abcd', maxZoom: 19, opacity: 0.85 }
-      }
-    },
-    terreno: {
-      label: '⛰️ Terreno',
-      url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
-      opts: { attribution: '© Esri', maxZoom: 19 }
-    },
-    humanitario: {
-      label: '🏘️ Humanitário',
-      url: 'https://tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',
-      opts: { attribution: '© OpenStreetMap Humanitarian', maxZoom: 19 }
-    }
-  };
-
-  let _tileAtivo = null;
-  let _overlayAtivo = null;
-  let _estiloAtual = 'ruas';
-
-  function _aplicarEstilo(estilo) {
-    if (!_mapaInstance) return;
-    const s = _tileStyles[estilo];
-    if (!s) return;
-    if (_tileAtivo) { _mapaInstance.removeLayer(_tileAtivo); _tileAtivo = null; }
-    if (_overlayAtivo) { _mapaInstance.removeLayer(_overlayAtivo); _overlayAtivo = null; }
-    _tileAtivo = L.tileLayer(s.url, s.opts).addTo(_mapaInstance);
-    if (s.overlay) {
-      _overlayAtivo = L.tileLayer(s.overlay.url, s.overlay.opts).addTo(_mapaInstance);
-    }
-    _estiloAtual = estilo;
-    // Atualiza botões do seletor
-    document.querySelectorAll('.mapa-style-btn').forEach(b => {
-      b.style.background = b.dataset.style === estilo
-        ? 'rgba(56,255,168,0.25)' : 'rgba(6,13,20,0.82)';
-      b.style.color = b.dataset.style === estilo ? '#38ffa8' : '#e8f4ff';
-      b.style.borderColor = b.dataset.style === estilo ? '#38ffa8' : 'rgba(255,255,255,0.15)';
-    });
-    // Salva preferência
-    try { localStorage.setItem('vf_mapa_style', estilo); } catch(e) {}
-  }
-
-  // ── Cria controle de estilo customizado ──────────────────────────────
-  const StyleControl = L.Control.extend({
-    options: { position: 'topright' },
-    onAdd: function() {
-      const div = L.DomUtil.create('div', '');
-      div.style.cssText = 'display:flex;flex-direction:column;gap:4px;';
-      Object.entries(_tileStyles).forEach(([key, s]) => {
-        const btn = L.DomUtil.create('button', 'mapa-style-btn', div);
-        btn.dataset.style = key;
-        btn.textContent = s.label;
-        btn.style.cssText = `
-          padding: 5px 10px; border-radius: 8px; font-size: 0.73rem; font-weight: 600;
-          cursor: pointer; white-space: nowrap; font-family: inherit;
-          background: rgba(6,13,20,0.82); color: #e8f4ff;
-          border: 1px solid rgba(255,255,255,0.15);
-          backdrop-filter: blur(8px);
-          transition: all 0.15s; text-align: left;
-          box-shadow: 0 2px 8px rgba(0,0,0,0.4);
-        `;
-        btn.onmouseover = () => { if (btn.dataset.style !== _estiloAtual) btn.style.background = 'rgba(56,255,168,0.1)'; };
-        btn.onmouseout  = () => { if (btn.dataset.style !== _estiloAtual) btn.style.background = 'rgba(6,13,20,0.82)'; };
-        L.DomEvent.on(btn, 'click', L.DomEvent.stopPropagation);
-        L.DomEvent.on(btn, 'click', () => _aplicarEstilo(key));
-      });
-      L.DomEvent.disableClickPropagation(div);
-      return div;
-    }
-  });
-  new StyleControl().addTo(_mapaInstance);
-
-  // Aplica estilo salvo ou padrão
-  const estiloSalvo = (() => { try { return localStorage.getItem('vf_mapa_style') || 'ruas'; } catch(e) { return 'ruas'; } })();
-  _aplicarEstilo(estiloSalvo);
-
-  const corEvento = { LOGIN_OK: '#00ff88', LOGIN_ERRO: '#ff4466', LOGOUT: '#a78bfa', INATIVIDADE: '#ffb040' };
-
-  logsValidos.forEach((l, idx) => {
-    const cor = corEvento[l.tipo_evento] || '#38ffa8';
-    const ts = l.data_hora_iso ? new Date(l.data_hora_iso).toLocaleString('pt-BR') : '—';
-    const isGPS = l.fonte === 'gps';
-    const precisaoTxt = isGPS
-      ? `📡 GPS (±${l.precisao ? Math.round(l.precisao) + 'm' : 'alta precisão'})`
-      : '🌐 Por IP (precisão de cidade)';
-
-    // Marcador: círculo maior e pulsante para o mais recente
-    const raio = idx === 0 ? 10 : 7;
-    const circle = L.circleMarker([l.latitude, l.longitude], {
-      radius: raio,
-      fillColor: cor,
-      color: idx === 0 ? '#ffffff' : cor,
-      weight: idx === 0 ? 2.5 : 1.5,
-      opacity: 1,
-      fillOpacity: idx === 0 ? 0.85 : 0.55
-    }).addTo(_mapaInstance);
-
-    circle.bindPopup(`<div style="font-size:13px;min-width:200px;line-height:1.7">
-      <strong style="color:#1a1a2e">${l.usuario_email || '—'}</strong><br>
-      🕐 ${ts}<br>
-      📍 ${[l.cidade, l.regiao, l.pais].filter(Boolean).join(', ') || '—'}<br>
-      🏷️ <strong>${l.tipo_evento || '—'}</strong><br>
-      ${precisaoTxt}<br>
-      ${l.tipo_dispositivo ? '📱 ' + l.tipo_dispositivo : ''}
-      ${idx === 0 ? '<br><span style="color:#0077ff;font-size:11px;font-weight:700">⬆ Acesso mais recente</span>' : ''}
-    </div>`);
-
-    // Abre popup automaticamente no ponto mais recente
-    if (idx === 0) circle.openPopup();
-  });
-
-  // Se só tem 1 ponto, ajusta zoom para garantir boa visualização
-  if (logsValidos.length === 1) {
-    _mapaInstance.setView([logsValidos[0].latitude, logsValidos[0].longitude], zoomInicial);
-  } else if (logsValidos.length > 1) {
-    // Opcional: ajusta bounds para mostrar todos os pontos com padding
-    // Mas mantém foco no mais recente — não faz fitBounds automático
-  }
-}
-
-function renderMapaLista(logs) {
-  const el = document.getElementById('mapa-lista');
-  if (!el) return;
-  if (!logs.length) { el.innerHTML = '<div class="empty"><div class="empty-icon">🗺️</div><p>Nenhum acesso com localização</p></div>'; return; }
-  el.innerHTML = logs.slice(0, 20).map(l => {
-    const ts = l.data_hora_iso ? new Date(l.data_hora_iso).toLocaleString('pt-BR') : '—';
-    const locStr = [l.cidade, l.regiao, l.pais].filter(Boolean).join(', ') || '—';
-    const cor = { LOGIN_OK: 'var(--green)', LOGIN_ERRO: 'var(--err)', LOGOUT: 'var(--text-l)', INATIVIDADE: 'var(--amber)' };
-    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);gap:10px;flex-wrap:wrap">
-      <div style="flex:1;min-width:0">
-        <div style="font-weight:600;font-size:0.84rem">${escapeHTML(l.usuario_email || '—')}</div>
-        <div style="font-size:0.74rem;color:var(--text-l)">📍 ${escapeHTML(locStr)} · ${ts}</div>
-      </div>
-      <span style="color:${cor[l.tipo_evento]||'var(--cyan)'};font-weight:700;font-size:0.76rem">${escapeHTML(l.tipo_evento || '—')}</span>
-      <button class="btn btn-sm btn-danger" style="font-size:0.68rem;padding:4px 8px;background:var(--err-bg);color:var(--err);border:1px solid rgba(255,68,102,0.3);flex-shrink:0"
-        onclick="excluirAcessoMapa('${escapeHTML(l.id||'')}')">🗑️</button>
-    </div>`;
-  }).join('');
-}
-
-async function excluirAcessoMapa(docId) {
-  if (!docId || !_db) return;
-  if (!confirm('Excluir este registro de acesso do mapa?')) return;
-  try {
-    await _db.collection('logs_acesso').doc(docId).delete();
-    _logsMapaAtual = _logsMapaAtual.filter(l => l.id !== docId);
-    // Também remove dos logs gerais
-    _todosLogs = _todosLogs.filter(l => l.id !== docId);
-    renderMapaLeaflet(_logsMapaAtual);
-    renderMapaLista(_logsMapaAtual);
-    toast('🗑️ Acesso excluído do mapa');
-  } catch(e) {
-    toast('❌ Erro ao excluir: ' + (e.message || 'Tente novamente'));
-  }
-}
-
-async function limparTodosAcessosMapa() {
-  if (!_db) return;
-  const total = _logsMapaAtual.length;
-  if (!total) { toast('⚠️ Nenhum acesso para limpar'); return; }
-  if (!confirm(`Excluir TODOS os ${total} registros de acesso do mapa?\n\nEsta ação é irreversível.`)) return;
-  try {
-    toast('⏳ Limpando acessos...');
-    const snap = await _db.collection('logs_acesso').limit(500).get();
-    let batch = _db.batch();
-    let count = 0;
-    for (const doc of snap.docs) {
-      batch.delete(doc.ref);
-      count++;
-      if (count % 499 === 0) { await batch.commit(); batch = _db.batch(); }
-    }
-    if (count % 499 !== 0) await batch.commit();
-    _logsMapaAtual = [];
-    _todosLogs = [];
-    if (_mapaInstance) { _mapaInstance.remove(); _mapaInstance = null; }
-    renderMapaLista([]);
-    toast(`✅ ${total} acessos excluídos`);
-  } catch(e) {
-    toast('❌ Erro ao limpar: ' + (e.message || 'Tente novamente'));
-  }
-}
-
-// Centraliza mapa no acesso mais recente com zoom alto
-let _logsMapaAtual = [];
-function centralizarMapaRecente() {
-  if (!_mapaInstance || !_logsMapaAtual.length) return;
-  const l = _logsMapaAtual[0];
-  const zoom = l.fonte === 'gps' ? 15 : 12;
-  _mapaInstance.flyTo([l.latitude, l.longitude], zoom, { animate: true, duration: 1.2 });
-}
-
-// Ajusta mapa para mostrar todos os pontos
-function verTodosOsPontos() {
-  if (!_mapaInstance || !_logsMapaAtual.length) return;
-  const bounds = _logsMapaAtual
-    .filter(l => l.latitude && l.longitude)
-    .map(l => [l.latitude, l.longitude]);
-  if (bounds.length === 1) {
-    _mapaInstance.flyTo(bounds[0], 12, { animate: true, duration: 1.2 });
-  } else if (bounds.length > 1) {
-    _mapaInstance.flyToBounds(L.latLngBounds(bounds), { padding: [40, 40], animate: true, duration: 1.2 });
-  }
-}
-
 
 // ================================================================
 let _inactivityTimer = null;
@@ -8133,6 +7639,8 @@ async function criarNovoUsuario() {
       }
     }
 
+    if (!uid) { toast('⚠️ Este e-mail já tem conta no Firebase. Peça ao suporte para liberar o acesso.'); if (btnCriar) { btnCriar.disabled = false; btnCriar.textContent = '➕ Criar usuário'; } return; }
+    await _db.collection('equipe').doc(uid).set({ ativo: true, tipo: tipo === 'admin' ? 'admin' : 'comum' });
     // Salva no Firestore com primeiroAcesso: true
     await _db.collection('usuarios').add({
       email:         email,
@@ -8140,8 +7648,7 @@ async function criarNovoUsuario() {
       criadoEm:      new Date().toISOString(),
       status:        'ativo',
       uid:           uid,
-      primeiroAcesso: true,
-      historicoSenhas: []
+      primeiroAcesso: true
     });
 
     // Envia e-mail de boas-vindas com link para definir senha
@@ -8190,7 +7697,11 @@ async function excluirUsuario(docId, email) {
 
   try {
     // Remove do Firestore
-    await _db.collection('usuarios').doc(docId).delete();
+    const _u = (await _db.collection('usuarios').doc(docId).get()).data() || {};
+    const _lote = _db.batch();
+    if (_u.uid) _lote.delete(_db.collection('equipe').doc(_u.uid));
+    _lote.delete(_db.collection('usuarios').doc(docId));
+    await _lote.commit();
     // Encerra sessões ativas desse usuário no Realtime DB
     if (_rtdb) {
       try {
@@ -8227,7 +7738,12 @@ async function alterarStatusUsuario(docId, novoStatus) {
     toast('🚫 Sem permissão para alterar status de usuários'); return;
   }
   try {
-    await _db.collection('usuarios').doc(docId).update({ status: novoStatus });
+    const _u = (await _db.collection('usuarios').doc(docId).get()).data() || {};
+    if (!_u.uid) { toast('❌ Usuário sem vínculo de acesso'); return; }
+    const _lote = _db.batch();
+    _lote.update(_db.collection('usuarios').doc(docId), { status: novoStatus });
+    _lote.set(_db.collection('equipe').doc(_u.uid), { ativo: novoStatus === 'ativo' }, { merge: true });
+    await _lote.commit();
     toast(novoStatus === 'ativo' ? '✅ Usuário ativado' : '🚫 Usuário desativado');
     carregarUsuarios();
   } catch(e) { toast('❌ Erro ao alterar status'); }
@@ -8304,7 +7820,6 @@ const RBAC_MODULOS = [
   { id: 'whatsapp',       label: '📲 WhatsApp',             tab: 'administracao',  sub: 'whatsapp' },
   { id: 'seguranca',      label: '🔐 Segurança',            tab: 'administracao',  sub: 'seguranca' },
   { id: 'logs',           label: '📜 Logs',                 tab: 'administracao',  sub: 'logs' },
-  { id: 'mapa',           label: '🗺️ Mapa',                 tab: 'administracao',  sub: 'mapa' },
   { id: 'online',         label: '🟢 Online',               tab: 'administracao',  sub: 'online' },
   { id: 'sessoes',        label: '🔗 Sessões',              tab: 'administracao',  sub: 'sessoes' },
   { id: 'usuarios',       label: '👥 Usuários',             tab: 'administracao',  sub: 'usuarios' },
@@ -8547,7 +8062,7 @@ function revalidarRotaAtual() {
   try {
     const tabAtual = sessionStorage.getItem('vf_tab') || 'dashboard';
     if (tabAtual === 'dashboard') return;
-    const subTabs = ['checklist','whatsapp','seguranca','logs','mapa','online','sessoes','usuarios'];
+    const subTabs = ['checklist','whatsapp','seguranca','logs','online','sessoes','usuarios'];
     const tabFinal = subTabs.includes(tabAtual) ? 'administracao' : tabAtual;
     if (_rbacPerms !== null && !temPermissao(tabFinal)) {
       // Sem permissão — redireciona silenciosamente para dashboard
@@ -8629,9 +8144,6 @@ async function confirmarReauth() {
       const cred = firebase.auth.EmailAuthProvider.credential(_auth.currentUser.email, senha);
       await _auth.currentUser.reauthenticateWithCredential(cred);
       ok = true;
-    } else {
-      // Fallback: admin local
-      ok = senha === adminSenha || simpleHash(senha) === simpleHash(adminSenha);
     }
   } catch(e) { ok = false; }
 
@@ -8697,10 +8209,7 @@ async function salvarPrimeiroAcesso() {
       const snap = await _db.collection('usuarios').where('email', '==', _currentUserEmail).limit(1).get();
       if (!snap.empty) {
         const docRef = snap.docs[0].ref;
-        const hist = snap.docs[0].data().historicoSenhas || [];
-        hist.unshift(simpleHash(nova));
-        if (hist.length > 3) hist.length = 3;
-        await docRef.update({ primeiroAcesso: false, historicoSenhas: hist, ultimaTrocaSenha: new Date().toISOString() });
+        await docRef.update({ primeiroAcesso: false, ultimaTrocaSenha: new Date().toISOString() });
       }
     }
 
@@ -8729,31 +8238,9 @@ function validarSenhaForte(senha) {
 // ================================================================
 // SEGURANÇA — HISTÓRICO DE SENHAS (evita reutilização)
 // ================================================================
-async function verificarHistoricoSenha(email, novaSenha) {
-  if (!_db || !email) return false;
-  try {
-    const snap = await _db.collection('usuarios').where('email', '==', email).limit(1).get();
-    if (!snap.empty) {
-      const hist = snap.docs[0].data().historicoSenhas || [];
-      const novoHash = simpleHash(novaSenha);
-      return hist.includes(novoHash); // true = senha já usada
-    }
-  } catch(e) {}
-  return false;
-}
-
-async function atualizarHistoricoSenha(email, novaSenha) {
-  if (!_db || !email) return;
-  try {
-    const snap = await _db.collection('usuarios').where('email', '==', email).limit(1).get();
-    if (!snap.empty) {
-      const hist = snap.docs[0].data().historicoSenhas || [];
-      hist.unshift(simpleHash(novaSenha));
-      if (hist.length > 3) hist.length = 3;
-      await snap.docs[0].ref.update({ historicoSenhas: hist, ultimaTrocaSenha: new Date().toISOString() });
-    }
-  } catch(e) { console.warn('Erro histórico senha:', e); }
-}
+// Desativado: guardar resumo de senha no banco facilitaria descobrir a senha
+async function verificarHistoricoSenha() { return false; }
+async function atualizarHistoricoSenha() {}
 
 // ================================================================
 // SEGURANÇA — BLOQUEIO POR IP SUSPEITO
@@ -9341,13 +8828,11 @@ function belaGetReservas(){
   if(window._belaReservas&&window._belaReservas.length>0) return window._belaReservas;
   try{if(typeof reservas!=='undefined'&&Array.isArray(reservas)&&reservas.length>0)return reservas;}catch(e){}
   if(window._reservasNuvem&&window._reservasNuvem.length>0) return window._reservasNuvem;
-  try{const r=localStorage.getItem('vf_reservas');if(r){const a=JSON.parse(r);if(a.length)return a;}}catch(e){}
   return [];
 }
 function belaGetDespesas(){
   if(window._belaDespesas&&window._belaDespesas.length>0) return window._belaDespesas;
   try{if(typeof despesas!=='undefined'&&Array.isArray(despesas)&&despesas.length>0)return despesas;}catch(e){}
-  try{const d=localStorage.getItem('vf_despesas');if(d){const a=JSON.parse(d);if(a.length)return a;}}catch(e){}
   return [];
 }
 
@@ -10942,7 +10427,7 @@ function belaIniciarParticulas() {
 
   // Carrega Three.js
   const s3 = document.createElement('script');
-  s3.src = 'https://cdn.jsdelivr.net/npm/three@0.160/build/three.min.js';
+  s3.src = 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js'; s3.integrity = 'sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O'; s3.crossOrigin = 'anonymous';
   s3.onload = function() {
     const THREE = window.THREE;
     const SIZE  = 300;

@@ -1,6 +1,6 @@
 """Declaração das ferramentas do Elo. A execução acontece no navegador (elo-voice.js), onde estão os dados do negócio."""
 
-TOOL_NAMES = {"consultar_negocio", "verificar_disponibilidade", "listar_reservas", "preparar_reserva", "trocar_assistente", "previsao_tempo", "alternar_rosto", "mostrar_na_tela", "fechar_cards", "resumo_mes", "listar_despesas", "abrir_tela", "proximos_eventos", "pagamentos_pendentes", "detalhe_reserva", "resumo_ano", "relatorio_periodo", "ver_checklist", "ver_whatsapp", "ver_usuarios", "ver_logs", "ver_sessoes", "ver_mapa_acessos", "modo_microfone", "alternar_camera"}
+TOOL_NAMES = {"consultar_negocio", "verificar_disponibilidade", "listar_reservas", "preparar_reserva", "trocar_assistente", "previsao_tempo", "alternar_rosto", "mostrar_na_tela", "fechar_cards", "resumo_mes", "listar_despesas", "abrir_tela", "proximos_eventos", "pagamentos_pendentes", "detalhe_reserva", "resumo_ano", "relatorio_periodo", "ver_checklist", "ver_whatsapp", "ver_usuarios", "ver_logs", "ver_sessoes", "modo_microfone", "alternar_camera"}
 
 
 def build_tool_declarations(types):
@@ -156,11 +156,6 @@ def build_tool_declarations(types):
         types.FunctionDeclaration(
             name="ver_sessoes",
             description="Sessões ativas e quem está online agora (só quem tem permissão). Abre o card.",
-            parameters=S(type=T.OBJECT, properties={}),
-        ),
-        types.FunctionDeclaration(
-            name="ver_mapa_acessos",
-            description="De onde o sistema foi acessado, por cidade (só quem tem permissão). Abre o card.",
             parameters=S(type=T.OBJECT, properties={}),
         ),
         types.FunctionDeclaration(
