@@ -1,0 +1,31 @@
+rules_version = '2';
+// Bela Vista: só entra quem tem registro ativo em equipe/{uid}, controlado pelo administrador.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function ficha() { return get(/databases/$(database)/documents/equipe/$(request.auth.uid)).data; }
+    function equipe() { return request.auth != null && ficha().ativo == true; }
+    function admin() { return equipe() && ficha().tipo == 'admin'; }
+    match /reservas/{id} { allow read, write: if equipe(); }
+    match /despesas/{id} { allow read, write: if equipe(); }
+    match /checklist/{id} { allow read, write: if equipe(); }
+    match /logs_acesso/{id} { allow read, create: if equipe(); allow update, delete: if admin(); }
+    match /sessoes_ativas/{id} { allow read, write: if equipe(); }
+    match /equipe/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow read: if admin();
+      // o administrador não consegue bloquear nem apagar a si mesmo
+      allow write: if admin() && request.auth.uid != uid;
+    }
+    match /usuarios/{id} {
+      allow read: if equipe();
+      allow create, delete: if admin();
+      // quem não é admin só edita o próprio cadastro e nunca o nível de acesso
+      allow update: if admin() || (equipe() && resource.data.uid == request.auth.uid && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['tipo', 'status', 'permissoes', 'email', 'uid']));
+    }
+    // Calendário do site: aberto para leitura, mas só aceita a lista de datas
+    match /publico/agenda {
+      allow get: if true;
+      allow create, update: if equipe() && request.resource.data.keys().hasOnly(['datas', 'atualizado']) && request.resource.data.datas is list && request.resource.data.datas.size() <= 1000;
+    }
+  }
+}

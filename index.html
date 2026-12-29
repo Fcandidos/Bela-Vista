@@ -4435,7 +4435,7 @@ if (LIVE) (function () {
   function brDate(v) { v = iso10(v); return v ? v.slice(8, 10) + '/' + v.slice(5, 7) + '/' + v.slice(0, 4) : '—'; }
   function mapUser(id, d) {
     var em = String(d.email || '').toLowerCase(), principal = em === ADMIN_EMAIL;
-    return { id: id, uid: String(d.uid || ''), email: em, tipo: principal ? 'Admin Principal' : (d.tipo === 'admin' ? 'Admin Secundário' : 'Comum'), criado: brDate(d.criadoEm), status: d.status === 'inativo' ? 'inativo' : 'ativo', perms: principal ? null : (Array.isArray(d.permissoes) ? d.permissoes.slice() : ALLM.slice()), principal: principal, senha: '' };
+    return { id: id, uid: String(d.uid || ''), email: em, tipo: principal ? 'Admin Principal' : (d.tipo === 'admin' ? 'Admin Secundário' : 'Comum'), criado: brDate(d.criadoEm), status: d.status === 'inativo' ? 'inativo' : 'ativo', perms: principal ? null : (Array.isArray(d.permissoes) ? d.permissoes.slice() : (d.tipo === 'admin' ? ALLM.slice() : PERFIS.operacional[1].slice())), principal: principal, senha: '' };
   }
   function pad2(n) { return n < 10 ? '0' + n : '' + n; }
   function isoLocal(v) { var t = new Date(v); if (isNaN(t.getTime())) return '—'; return t.getFullYear() + '-' + pad2(t.getMonth() + 1) + '-' + pad2(t.getDate()) + ' ' + pad2(t.getHours()) + ':' + pad2(t.getMinutes()); }

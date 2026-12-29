@@ -3747,6 +3747,7 @@ function setFbStatus(status) {
 }
 
 // Segurança: texto que vem do banco nunca vira código na tela (troca < > " ' ` e entidades por sinais parecidos)
+function escH(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function limpaBanco(v) {
   if (typeof v === 'string') return v.replace(/</g, '‹').replace(/>/g, '›').replace(/"/g, '”').replace(/'/g, '’').replace(/`/g, '´').replace(/&(?=#|\w+;)/g, '＆');
   if (Array.isArray(v)) return v.map(limpaBanco);
@@ -4600,7 +4601,7 @@ function renderAdmCal() {
     const d = mkEl('div',''); d.style.cssText='padding:8px 0;border-bottom:1px solid rgba(56,255,168,0.06);';
     const datasDoMes = allDatasReserva(r).filter(d=>d.startsWith(mStr));
     const datasStr = datasDoMes.map(d=>fmtDate(d)).join(' · ');
-    d.innerHTML=`<div style="font-weight:600;font-size:0.82rem;color:var(--dark)">${datasStr}</div><div style="font-size:0.76rem;color:var(--text-l)">${r.nome} · ${r.tipo||'—'}</div><div style="margin-top:3px">${sBadge(r.status)}</div>`;
+    d.innerHTML=`<div style="font-weight:600;font-size:0.82rem;color:var(--dark)">${datasStr}</div><div style="font-size:0.76rem;color:var(--text-l)">${escH(r.nome)} · ${escH(r.tipo||'—')}</div><div style="margin-top:3px">${sBadge(r.status)}</div>`;
     sb.appendChild(d);
   });
 }
@@ -4666,8 +4667,8 @@ function renderReservas(filterTxt='', filterStatus='') {
       : 'color:var(--text-l)';
     const tr = document.createElement('tr');
     tr.innerHTML=`
-      <td><strong>${r.codigo}</strong></td>
-      <td><strong>${r.nome}</strong></td>
+      <td><strong>${escH(r.codigo)}</strong></td>
+      <td><strong>${escH(r.nome)}</strong></td>
       <td class="col-hide-mobile" style="font-size:0.78rem;max-width:130px;line-height:1.7">${datasStr}</td>
       <td style="white-space:nowrap"><strong>R$ ${formatBRL(r.total)}</strong></td>
       <td class="col-hide-mobile" style="white-space:nowrap;${sinalColor};font-weight:600">${sinalVal > 0 ? 'R$ '+formatBRL(sinalVal) : '—'}</td>
@@ -5227,7 +5228,7 @@ function renderChecklist() {
     checklistData.forEach(item => {
       const d = mkEl('div', 'cl-item' + (item.feito ? ' done' : ''));
       d.onclick = () => { item.feito = !item.feito; salvarChecklistFB(); renderChecklist(); };
-      d.innerHTML = `<div class="cl-box">${item.feito ? '✓' : ''}</div><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.txt}</span><button class="cl-item-del" title="Remover" onclick="delCheckItem(${item.id}, event)">✕</button>`;
+      d.innerHTML = `<div class="cl-box">${item.feito ? '✓' : ''}</div><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escH(item.txt)}</span><button class="cl-item-del" title="Remover" onclick="delCheckItem(${item.id}, event)">✕</button>`;
       el.appendChild(d);
     });
   }
@@ -7540,7 +7541,7 @@ function renderUsuariosTable(usuarios) {
 function abrirModalNovoUsuario() {
   document.getElementById('nu-email').value = '';
   document.getElementById('nu-senha').value = '';
-  document.getElementById('nu-tipo').value = 'admin';
+  document.getElementById('nu-tipo').value = 'comum';
   openM('m-novo-usuario');
 }
 
@@ -7553,17 +7554,16 @@ function gerarSenhaAleatoria(tamanho = 14) {
   const nums  = '0123456789';
   const syms  = '!@#$%^&*()_+-=[]{}';
   const todos = upper + lower + nums + syms;
-  let senha = '';
-  // Garante pelo menos 1 de cada categoria
-  senha += upper[Math.floor(Math.random() * upper.length)];
-  senha += lower[Math.floor(Math.random() * lower.length)];
-  senha += nums[Math.floor(Math.random() * nums.length)];
-  senha += syms[Math.floor(Math.random() * syms.length)];
-  for (let i = 4; i < tamanho; i++) {
-    senha += todos[Math.floor(Math.random() * todos.length)];
-  }
-  // Embaralha
-  return senha.split('').sort(() => Math.random() - 0.5).join('');
+  // sorteio criptográfico (nao usar Math.random para senha)
+  const buf = new Uint32Array(Math.max(tamanho, 8) + 8);
+  (window.crypto || window.msCrypto).getRandomValues(buf);
+  let bi = 0;
+  const pick = (s) => s[buf[bi++] % s.length];
+  const arr = [pick(upper), pick(lower), pick(nums), pick(syms)];
+  for (let i = 4; i < tamanho; i++) arr.push(pick(todos));
+  // embaralha com Fisher-Yates usando a mesma fonte
+  for (let i = arr.length - 1; i > 0; i--) { const j = buf[bi++] % (i + 1); const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp; }
+  return arr.join('');
 }
 
 // ================================================================
@@ -7648,6 +7648,7 @@ async function criarNovoUsuario() {
       criadoEm:      new Date().toISOString(),
       status:        'ativo',
       uid:           uid,
+      permissoes:    tipo === 'admin' ? RBAC_PERFIS.total : RBAC_PERFIS.operacional,
       primeiroAcesso: true
     });
 
@@ -7877,7 +7878,7 @@ async function carregarPermissoesUsuario(email) {
       if (docEncontrado) {
         _rbacUsuarioDocId = docEncontrado.id;
         const data = docEncontrado.data();
-        _rbacPerms = Array.isArray(data.permissoes) ? data.permissoes : RBAC_PERFIS.total;
+        _rbacPerms = Array.isArray(data.permissoes) ? data.permissoes : (data.tipo === 'admin' ? RBAC_PERFIS.total : RBAC_PERFIS.operacional);
         // Normaliza email no Firestore para lowercase (corrige de uma vez)
         try { await docEncontrado.ref.update({ email: email.toLowerCase() }); } catch(e) {}
         aplicarRBACInterface();
@@ -7888,7 +7889,7 @@ async function carregarPermissoesUsuario(email) {
     if (!snap.empty) {
       const data = snap.docs[0].data();
       _rbacUsuarioDocId = snap.docs[0].id;
-      _rbacPerms = Array.isArray(data.permissoes) ? data.permissoes : RBAC_PERFIS.total;
+      _rbacPerms = Array.isArray(data.permissoes) ? data.permissoes : (data.tipo === 'admin' ? RBAC_PERFIS.total : RBAC_PERFIS.operacional);
       // Normaliza email para lowercase no Firestore se necessário
       if (data.email !== email.toLowerCase()) {
         try { await snap.docs[0].ref.update({ email: email.toLowerCase() }); } catch(e) {}

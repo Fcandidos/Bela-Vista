@@ -1,3 +1,5 @@
+# _infra: guarda as regras do Firestore (nao vai pro site, Jekyll ignora _*)
 .env
 .venv/
 __pycache__/
+_backups/
