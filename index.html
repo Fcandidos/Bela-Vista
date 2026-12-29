@@ -1676,7 +1676,9 @@ function despPeriodo(pref) { return DESP.filter(function (d) { return d.data.ind
 function mesPref(m) { return ANO + '-' + p2(m); }
 function recMes(m) { return previsto(resPeriodo(mesPref(m))); }
 function despMes(m) { return sum(despPeriodo(mesPref(m)).map(function (d) { return d.valor; })); }
-function dia(r) { var a = r.datas.map(function (d) { return +d.split('-')[2]; }); var m = MABR[+primeira(r).split('-')[1] - 1]; return a.length > 1 ? a[0] + '–' + a[a.length - 1] + ' ' + m : a[0] + ' ' + m; }
+/* com o ano quando pedido ou quando não é o ano atual: 10 jan de 2026 e 10 jan de 2027 não podem parecer iguais */
+function dia(r, comAno) { var y = primeira(r).slice(0, 4); return diaMes(r) + (comAno || y !== ANO ? ' ' + y : ''); }
+function diaMes(r) { var a = r.datas.map(function (d) { return +d.split('-')[2]; }); var m = MABR[+primeira(r).split('-')[1] - 1]; return a.length > 1 ? a[0] + '–' + a[a.length - 1] + ' ' + m : a[0] + ' ' + m; }
 function ini(n) { var p = n.split(' '); return (p[0][0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase(); }
 var TCOLOR = { 'Casamento': '#DC2626', 'Aniversário': '#0891B2', 'Formatura': '#65A30D', 'Confraternização': '#0F766E', 'Batizado': '#4F46E5', 'Outro': '#475569' };
 function pillc(label, hex) { return '<span class="st cp" style="--c:' + hex + '">' + esc(label) + '</span>'; }
@@ -1851,12 +1853,14 @@ function renderRes() {
   var l = RES.filter(function (r) { return (filtro === 'all' || r.status === filtro) && (!q || norm(r.nome).indexOf(q) > -1 || norm(r.id).indexOf(q) > -1); });
   var s = document.getElementById('resSort').value.split('-'), dir = s[1] === 'asc' ? 1 : -1;
   l = sortTbl(l, s[0], dir, { data: function (r) { return primeira(r); }, total: function (r) { return r.total; }, id: function (r) { var m = /(\d+)/.exec(r.id); return m ? +m[1] : 0; }, nome: function (r) { return r.nome.toLowerCase(); }, status: function (r) { return r.status; } });
+  /* mais próxima: primeiro as que ainda vão acontecer, da mais perto para a mais longe; depois as passadas, da mais recente para a mais antiga */
+  if (s[0] === 'data' && dir === 1) { var fut = l.filter(function (r) { return r.datas[r.datas.length - 1] >= HOJE; }), pas = l.filter(function (r) { return r.datas[r.datas.length - 1] < HOJE; }); l = fut.concat(pas.reverse()); }
   document.getElementById('resCount').textContent = l.length + (l.length === 1 ? ' reserva' : ' reservas');
   var at2 = l.filter(function (r) { return r.status !== 'cancelada'; });
   document.getElementById('resTot').innerHTML = l.length ? '<div class="card tot"><small>TOTAL · ' + at2.length + (at2.length === 1 ? ' reserva ativa' : ' reservas ativas') + '</small><div class="tot-g"><div><span>Total</span><b>' + brl0.format(previsto(at2)) + '</b></div><div><span>Sinais</span><b class="warn-t">' + brl0.format(sum(at2.map(function (r) { return r.sinal; }))) + '</b></div><div><span>Já recebido</span><b class="ok-t">' + brl0.format(recebido(at2)) + '</b></div><div><span>A receber</span><b class="warn-t">' + brl0.format(aReceber(at2)) + '</b></div></div></div>' : '';
   document.getElementById('resList').innerHTML = l.slice(0, 40).map(function (r) {
     var p = r.total ? Math.round(r.sinal / r.total * 100) : 0;
-    return '<article class="card res" tabindex="0" role="button" data-det="' + r.id + '" aria-label="Detalhes da reserva de ' + esc(r.nome) + '"><div class="res-top"><span class="logo ' + (TCOR[r.tipo] || 't-gray') + '" style="width:46px;height:46px;border-radius:14px;font-size:15px">' + ini(r.nome) + '</span><div class="mid"><b>' + esc(r.nome) + '</b><small>' + r.id + ' · ' + r.tipo + ' · ' + dia(r) + '</small></div><span class="chev">' + ic('right') + '</span></div>' +
+    return '<article class="card res" tabindex="0" role="button" data-det="' + r.id + '" aria-label="Detalhes da reserva de ' + esc(r.nome) + '"><div class="res-top"><span class="logo ' + (TCOR[r.tipo] || 't-gray') + '" style="width:46px;height:46px;border-radius:14px;font-size:15px">' + ini(r.nome) + '</span><div class="mid"><b>' + esc(r.nome) + '</b><small>' + r.id + ' · ' + r.tipo + ' · ' + dia(r, true) + '</small></div><span class="chev">' + ic('right') + '</span></div>' +
       '<div class="res-tags">' + badgeSt(r.status) + badgePg(r.pagamento) + '<button type="button" class="st ctb" data-act="contrato:' + esc(r.id) + '" aria-label="Contrato de ' + esc(r.nome) + '">Contrato</button></div>' +
       '<div class="res-bar" role="img" aria-label="Sinal pago: ' + p + '%"><i style="width:' + p + '%"></i></div>' +
       '<div class="res-foot"><span>Sinal <b>' + brl.format(r.sinal) + '</b></span><span>Total <b>' + brl.format(r.total) + '</b></span></div></article>';
